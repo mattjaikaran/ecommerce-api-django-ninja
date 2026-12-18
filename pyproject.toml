@@ -69,7 +69,6 @@ dependencies = [
     "pydantic>=2.5.2",
     "pydantic-core>=2.14.5",
     "email-validator>=2.1.1",
-    "orjson>=3.10.4",
     "ujson>=5.10.0",
     # File Processing
     "Pillow>=10.4.0",
