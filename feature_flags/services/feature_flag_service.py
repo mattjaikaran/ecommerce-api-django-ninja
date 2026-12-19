@@ -21,7 +21,11 @@ def is_flag_enabled(name: str, user=None) -> bool:
             return False
 
         if not flag.is_enabled:
-            cache.set(cache_key, {"enabled": False, "rollout": 0, "allowed_user_ids": []}, _CACHE_TTL)
+            cache.set(
+                cache_key,
+                {"enabled": False, "rollout": 0, "allowed_user_ids": []},
+                _CACHE_TTL,
+            )
             return False
 
         allowed_user_ids = list(flag.allowed_users.values_list("id", flat=True))

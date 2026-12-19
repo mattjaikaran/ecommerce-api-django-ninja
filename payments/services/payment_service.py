@@ -18,9 +18,10 @@ def _stripe():
 
 
 class PaymentService:
-
     @staticmethod
-    def attach_payment_method(user, stripe_payment_method_id: str, set_default: bool = False) -> PaymentMethod:
+    def attach_payment_method(
+        user, stripe_payment_method_id: str, set_default: bool = False
+    ) -> PaymentMethod:
         """Retrieve card details from Stripe, create a local PaymentMethod record."""
         client = _stripe()
         pm_data = client.PaymentMethod.retrieve(stripe_payment_method_id)
@@ -35,7 +36,9 @@ class PaymentService:
             customer.stripe_customer_id = stripe_customer["id"]
             customer.save(update_fields=["stripe_customer_id"])
 
-        client.PaymentMethod.attach(stripe_payment_method_id, customer=customer.stripe_customer_id)
+        client.PaymentMethod.attach(
+            stripe_payment_method_id, customer=customer.stripe_customer_id
+        )
 
         if set_default:
             PaymentMethod.objects.filter(customer=customer).update(is_default=False)
@@ -56,7 +59,9 @@ class PaymentService:
         return pm
 
     @staticmethod
-    def create_payment_intent(order, payment_method: PaymentMethod, user) -> PaymentTransaction:
+    def create_payment_intent(
+        order, payment_method: PaymentMethod, user
+    ) -> PaymentTransaction:
         """Create a Stripe PaymentIntent and record the transaction."""
         client = _stripe()
 
@@ -78,7 +83,9 @@ class PaymentService:
             gateway=PaymentGateway.STRIPE,
             status=PaymentStatus.PENDING,
             amount=order_total,
-            currency=(order.currency.lower() if hasattr(order, "currency") else "USD").upper(),
+            currency=(
+                order.currency.lower() if hasattr(order, "currency") else "USD"
+            ).upper(),
             stripe_payment_intent_id=intent["id"],
             gateway_response=intent,
             created_by=user,
@@ -97,7 +104,10 @@ class PaymentService:
         """Issue a Stripe refund and record it locally."""
         client = _stripe()
 
-        if not transaction.stripe_charge_id and not transaction.stripe_payment_intent_id:
+        if (
+            not transaction.stripe_charge_id
+            and not transaction.stripe_payment_intent_id
+        ):
             raise ValueError("Transaction has no Stripe charge or payment intent ID")
 
         kwargs: dict = {"amount": int(amount * 100), "reason": reason}
@@ -125,9 +135,7 @@ class PaymentService:
     @staticmethod
     def handle_payment_intent_succeeded(event_data: dict) -> None:
         intent = event_data["object"]
-        PaymentTransaction.objects.filter(
-            stripe_payment_intent_id=intent["id"]
-        ).update(
+        PaymentTransaction.objects.filter(stripe_payment_intent_id=intent["id"]).update(
             status=PaymentStatus.PAID,
             stripe_charge_id=intent.get("latest_charge", ""),
             gateway_response=intent,
@@ -138,9 +146,7 @@ class PaymentService:
     def handle_payment_intent_failed(event_data: dict) -> None:
         intent = event_data["object"]
         error = intent.get("last_payment_error") or {}
-        PaymentTransaction.objects.filter(
-            stripe_payment_intent_id=intent["id"]
-        ).update(
+        PaymentTransaction.objects.filter(stripe_payment_intent_id=intent["id"]).update(
             status=PaymentStatus.FAILED,
             error_code=error.get("code", ""),
             error_message=error.get("message", ""),

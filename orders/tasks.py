@@ -23,9 +23,13 @@ def send_order_confirmation_email(self, order_id: str) -> None:
     from orders.models import Order
 
     try:
-        order = Order.objects.select_related(
-            "customer", "shipping_address", "billing_address"
-        ).prefetch_related("items__product_variant__product").get(id=order_id)
+        order = (
+            Order.objects.select_related(
+                "customer", "shipping_address", "billing_address"
+            )
+            .prefetch_related("items__product_variant__product")
+            .get(id=order_id)
+        )
 
         context = {
             "order": order,
@@ -45,14 +49,19 @@ def send_order_confirmation_email(self, order_id: str) -> None:
             html_message=html_body,
             fail_silently=False,
         )
-        logger.info("order confirmation sent", extra={"order_id": order_id, "email": order.email})
+        logger.info(
+            "order confirmation sent",
+            extra={"order_id": order_id, "email": order.email},
+        )
 
     except Exception as exc:
         logger.exception("order confirmation failed", extra={"order_id": order_id})
         raise self.retry(exc=exc) from exc
 
 
-@shared_task(bind=True, ignore_result=True, name="orders.tasks.cleanup_expired_idempotency_keys")
+@shared_task(
+    bind=True, ignore_result=True, name="orders.tasks.cleanup_expired_idempotency_keys"
+)
 def cleanup_expired_idempotency_keys(self) -> str:
     """Delete idempotency keys that have expired."""
     from django.utils import timezone

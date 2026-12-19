@@ -158,6 +158,7 @@ class TestCartController:
 
         assert response.status_code == 204
         from cart.models import CartItem as CartItemModel
+
         assert not CartItemModel.objects.filter(id=cart_item.id).exists()
 
     def test_cart_totals_calculation(self):

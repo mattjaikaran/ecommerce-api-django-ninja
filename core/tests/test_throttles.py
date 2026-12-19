@@ -1,4 +1,8 @@
-from core.throttles import LoginRateThrottle, PasswordResetThrottle, RegisterRateThrottle
+from core.throttles import (
+    LoginRateThrottle,
+    PasswordResetThrottle,
+    RegisterRateThrottle,
+)
 
 
 class TestThrottleClasses:

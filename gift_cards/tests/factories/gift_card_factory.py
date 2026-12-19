@@ -9,6 +9,8 @@ class GiftCardFactory(factory.django.DjangoModelFactory):
         model = GiftCard
 
     code = factory.LazyFunction(GiftCardService.generate_code)
-    initial_balance = factory.Faker("pydecimal", left_digits=3, right_digits=2, positive=True)
+    initial_balance = factory.Faker(
+        "pydecimal", left_digits=3, right_digits=2, positive=True
+    )
     current_balance = factory.SelfAttribute("initial_balance")
     is_active = True

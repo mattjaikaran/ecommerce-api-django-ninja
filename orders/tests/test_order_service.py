@@ -51,7 +51,9 @@ pytestmark = pytest.mark.django_db
 
 
 class TestOrderServiceCreateOrder:
-    def _make_payload(self, customer, user, billing_address=None, shipping_address=None, items=None):
+    def _make_payload(
+        self, customer, user, billing_address=None, shipping_address=None, items=None
+    ):
         if billing_address is None:
             billing_address = AddressFactory(user=user, is_billing=True)
         if shipping_address is None:
@@ -85,9 +87,13 @@ class TestOrderServiceCreateOrder:
         customer = CustomerFactory(user=user)
         variant = ProductVariantFactory(price=Decimal("25.00"))
 
-        payload = self._make_payload(customer, user, items=[
-            {"product_variant_id": str(variant.id), "quantity": 2},
-        ])
+        payload = self._make_payload(
+            customer,
+            user,
+            items=[
+                {"product_variant_id": str(variant.id), "quantity": 2},
+            ],
+        )
 
         order, _ = OrderService.create_order(payload, user, {})
 
@@ -104,10 +110,14 @@ class TestOrderServiceCreateOrder:
         variant1 = ProductVariantFactory(price=Decimal("10.00"))
         variant2 = ProductVariantFactory(price=Decimal("20.00"))
 
-        payload = self._make_payload(customer, user, items=[
-            {"product_variant_id": str(variant1.id), "quantity": 1},
-            {"product_variant_id": str(variant2.id), "quantity": 3},
-        ])
+        payload = self._make_payload(
+            customer,
+            user,
+            items=[
+                {"product_variant_id": str(variant1.id), "quantity": 1},
+                {"product_variant_id": str(variant2.id), "quantity": 3},
+            ],
+        )
 
         order, _ = OrderService.create_order(payload, user, {})
 
@@ -219,12 +229,20 @@ class TestOrderServiceCreateOrder:
         user = UserFactory()
         customer = CustomerFactory(user=user)
         variant = ProductVariantFactory(price=Decimal("10.00"))
-        payload1 = self._make_payload(customer, user, items=[
-            {"product_variant_id": str(variant.id), "quantity": 1},
-        ])
-        payload2 = self._make_payload(customer, user, items=[
-            {"product_variant_id": str(variant.id), "quantity": 2},
-        ])
+        payload1 = self._make_payload(
+            customer,
+            user,
+            items=[
+                {"product_variant_id": str(variant.id), "quantity": 1},
+            ],
+        )
+        payload2 = self._make_payload(
+            customer,
+            user,
+            items=[
+                {"product_variant_id": str(variant.id), "quantity": 2},
+            ],
+        )
 
         OrderService.create_order(payload1, user, {}, "key-conflict")
         with pytest.raises(ConflictError):
@@ -234,7 +252,7 @@ class TestOrderServiceCreateOrder:
         user = UserFactory()
         customer = CustomerFactory(user=user)
         payload = self._make_payload(customer, user)
-        key_hash = hashlib.sha256("key-expired".encode("utf-8")).hexdigest()
+        key_hash = hashlib.sha256(b"key-expired").hexdigest()
 
         order1, _ = OrderService.create_order(payload, user, {}, "key-expired")
         IdempotencyKey.objects.filter(key_hash=key_hash).update(
@@ -517,7 +535,6 @@ class TestOrderServiceSubmitOrder:
 
         with pytest.raises(ConflictError, match="cannot transition"):
             OrderService.submit_order(order, user)
-
 
 
 class TestOrderServiceCancelOrder:

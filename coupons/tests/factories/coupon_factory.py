@@ -4,9 +4,9 @@ from decimal import Decimal
 import factory
 from django.utils import timezone
 
+from core.tests.factories import CustomerFactory, UserFactory
 from coupons.models import Coupon, CouponUsage
 from coupons.models.choices import DiscountType
-from core.tests.factories import CustomerFactory, UserFactory
 
 
 class CouponFactory(factory.django.DjangoModelFactory):

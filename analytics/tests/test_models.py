@@ -6,7 +6,11 @@ from decimal import Decimal
 import pytest
 from django.utils import timezone as tz
 
-from analytics.models import CustomerAnalytics, PerformanceMetric, ProductAnalytics, SalesReport
+from analytics.models import (
+    CustomerAnalytics,
+    ProductAnalytics,
+    SalesReport,
+)
 from analytics.models.choices import MetricType, ReportType, TimePeriod
 from analytics.tests.factories import (
     CustomerAnalyticsFactory,

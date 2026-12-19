@@ -1,5 +1,5 @@
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from django.db import models, transaction
 from django.shortcuts import get_object_or_404
@@ -59,7 +59,7 @@ class SalesReportController:
         period: str = TimePeriod.DAILY,
     ):
         """Generate a sales report for the current period."""
-        now = datetime.now(tz=timezone.utc)
+        now = datetime.now(tz=UTC)
 
         if period == TimePeriod.DAILY:
             period_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
@@ -132,7 +132,7 @@ class SalesReportController:
     @log_api_call()
     def get_summary(self, request):
         """Get a quick summary of recent sales metrics."""
-        now = datetime.now(tz=timezone.utc)
+        now = datetime.now(tz=UTC)
         thirty_days_ago = now - timedelta(days=30)
 
         orders = Order.objects.filter(

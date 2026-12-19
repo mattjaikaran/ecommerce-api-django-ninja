@@ -29,8 +29,13 @@ def rollup_daily_sales(self) -> None:
         period_start = period_end - timedelta(days=1)
 
         # Skip if a report already exists for this period
-        if SalesReport.objects.filter(period=TimePeriod.DAILY, period_start=period_start).exists():
-            logger.info("daily_sales_rollup_skipped: report already exists", extra={"date": period_start.date().isoformat()})
+        if SalesReport.objects.filter(
+            period=TimePeriod.DAILY, period_start=period_start
+        ).exists():
+            logger.info(
+                "daily_sales_rollup_skipped: report already exists",
+                extra={"date": period_start.date().isoformat()},
+            )
             return
 
         completed_orders = Order.objects.filter(
@@ -50,7 +55,9 @@ def rollup_daily_sales(self) -> None:
 
         total_revenue = agg["total_revenue"] or Decimal("0.00")
         total_orders = agg["total_orders"] or 0
-        avg_order_value = (total_revenue / total_orders) if total_orders else Decimal("0.00")
+        avg_order_value = (
+            (total_revenue / total_orders) if total_orders else Decimal("0.00")
+        )
 
         refunded = Order.objects.filter(
             created_at__gte=period_start,
@@ -152,7 +159,9 @@ def rollup_product_analytics(self) -> None:
             )
             created += 1
 
-        logger.info("product_analytics_rollup_complete", extra={"products_updated": created})
+        logger.info(
+            "product_analytics_rollup_complete", extra={"products_updated": created}
+        )
 
     except Exception as exc:
         logger.exception("product_analytics_rollup_failed")

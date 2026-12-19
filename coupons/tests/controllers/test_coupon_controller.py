@@ -7,11 +7,10 @@ import pytest
 from django.test import Client
 from django.utils import timezone
 
+from core.tests.factories import CustomerFactory, UserFactory
 from coupons.models import Coupon
 from coupons.models.choices import DiscountType
-from coupons.tests.factories.coupon_factory import CouponFactory, CouponUsageFactory
-from core.tests.factories import CustomerFactory, UserFactory
-from orders.tests.factories import OrderFactory
+from coupons.tests.factories.coupon_factory import CouponFactory
 
 pytestmark = pytest.mark.django_db
 
@@ -119,6 +118,7 @@ class TestCouponDetailEndpoint:
 
     def test_get_nonexistent_coupon_returns_404(self, auth_client):
         import uuid
+
         c, _ = auth_client
 
         response = c.get(f"/api/coupons/{uuid.uuid4()}")
@@ -197,6 +197,7 @@ class TestCouponUpdateEndpoint:
 
     def test_update_nonexistent_coupon_returns_404(self, auth_client):
         import uuid
+
         c, _ = auth_client
 
         response = c.put(
@@ -240,6 +241,7 @@ class TestCouponDeleteEndpoint:
 
     def test_delete_nonexistent_returns_404(self, auth_client):
         import uuid
+
         c, _ = auth_client
 
         response = c.delete(f"/api/coupons/{uuid.uuid4()}")
@@ -257,7 +259,7 @@ class TestCouponDeleteEndpoint:
 class TestCouponValidateEndpoint:
     def test_validate_valid_coupon(self, auth_client, customer):
         c, _ = auth_client
-        coupon = CouponFactory(min_order_amount=Decimal("0"))
+        coupon = CouponFactory(min_order_amount=Decimal(0))
 
         response = c.post(
             "/api/coupons/validate",

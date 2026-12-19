@@ -30,10 +30,16 @@ class CustomerAnalyticsFactory(factory.django.DjangoModelFactory):
     )
     total_orders = factory.Faker("random_int", min=1, max=20)
     total_spent = factory.Faker(
-        "pydecimal", left_digits=4, right_digits=2, positive=True, min_value=Decimal("10.00")
+        "pydecimal",
+        left_digits=4,
+        right_digits=2,
+        positive=True,
+        min_value=Decimal("10.00"),
     )
     average_order_value = factory.LazyAttribute(
-        lambda obj: obj.total_spent / obj.total_orders if obj.total_orders else Decimal("0.00")
+        lambda obj: obj.total_spent / obj.total_orders
+        if obj.total_orders
+        else Decimal("0.00")
     )
     total_returns = factory.Faker("random_int", min=0, max=3)
     lifetime_value = factory.LazyAttribute(lambda obj: obj.total_spent)
@@ -53,7 +59,11 @@ class ProductAnalyticsFactory(factory.django.DjangoModelFactory):
     period_end = factory.LazyAttribute(lambda obj: obj.period_start + timedelta(days=1))
     units_sold = factory.Faker("random_int", min=0, max=50)
     revenue = factory.Faker(
-        "pydecimal", left_digits=4, right_digits=2, positive=True, min_value=Decimal("1.00")
+        "pydecimal",
+        left_digits=4,
+        right_digits=2,
+        positive=True,
+        min_value=Decimal("1.00"),
     )
     views = factory.Faker("random_int", min=0, max=500)
     conversion_rate = Decimal("0.00")
@@ -73,7 +83,11 @@ class PerformanceMetricFactory(factory.django.DjangoModelFactory):
     )
     period_end = factory.LazyAttribute(lambda obj: obj.period_start + timedelta(days=1))
     value = factory.Faker(
-        "pydecimal", left_digits=6, right_digits=4, positive=True, min_value=Decimal("1.00")
+        "pydecimal",
+        left_digits=6,
+        right_digits=4,
+        positive=True,
+        min_value=Decimal("1.00"),
     )
     created_by = factory.SubFactory(UserFactory)
     updated_by = factory.SelfAttribute("created_by")

@@ -10,7 +10,9 @@ from .payment_method import PaymentMethod
 
 
 class PaymentTransaction(AbstractBaseModel):
-    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="payment_transactions")
+    order = models.ForeignKey(
+        Order, on_delete=models.CASCADE, related_name="payment_transactions"
+    )
     payment_method = models.ForeignKey(
         PaymentMethod,
         on_delete=models.SET_NULL,
@@ -18,8 +20,12 @@ class PaymentTransaction(AbstractBaseModel):
         blank=True,
         related_name="transactions",
     )
-    gateway = models.CharField(max_length=50, choices=PaymentGateway.choices, default=PaymentGateway.STRIPE)
-    status = models.CharField(max_length=50, choices=PaymentStatus.choices, default=PaymentStatus.PENDING)
+    gateway = models.CharField(
+        max_length=50, choices=PaymentGateway.choices, default=PaymentGateway.STRIPE
+    )
+    status = models.CharField(
+        max_length=50, choices=PaymentStatus.choices, default=PaymentStatus.PENDING
+    )
 
     amount = models.DecimalField(max_digits=12, decimal_places=2)
     currency = models.CharField(max_length=3, default="USD")
@@ -36,7 +42,9 @@ class PaymentTransaction(AbstractBaseModel):
     error_message = models.TextField(blank=True)
 
     def __str__(self) -> str:
-        return f"{self.order.order_number} — {self.amount} {self.currency} ({self.status})"
+        return (
+            f"{self.order.order_number} — {self.amount} {self.currency} ({self.status})"
+        )
 
     class Meta:
         verbose_name = "Payment Transaction"

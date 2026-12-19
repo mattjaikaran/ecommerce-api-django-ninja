@@ -1,11 +1,14 @@
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
-from subscriptions.models import CustomerSubscription, SubscriptionPlan
+from subscriptions.models import SubscriptionPlan
 from subscriptions.models.customer_subscription import SubscriptionStatus
 from subscriptions.services import SubscriptionService
-from subscriptions.tests.factories import CustomerSubscriptionFactory, SubscriptionPlanFactory
+from subscriptions.tests.factories import (
+    CustomerSubscriptionFactory,
+    SubscriptionPlanFactory,
+)
 
 
 @pytest.mark.django_db
@@ -36,11 +39,7 @@ class TestSubscriptionSync:
             "cancel_at_period_end": False,
             "canceled_at": None,
             "trial_end": None,
-            "items": {
-                "data": [
-                    {"price": {"id": "price_abc123"}}
-                ]
-            },
+            "items": {"data": [{"price": {"id": "price_abc123"}}]},
         }
 
         sub = SubscriptionService.sync_from_stripe(stripe_data)

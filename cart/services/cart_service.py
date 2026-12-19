@@ -40,7 +40,9 @@ class CartService:
     @staticmethod
     @transaction.atomic
     def add_item(cart: Cart, payload: CartItemCreateSchema, user) -> CartItem:
-        existing = cart.items.filter(product_variant_id=payload.product_variant_id).first()
+        existing = cart.items.filter(
+            product_variant_id=payload.product_variant_id
+        ).first()
         if existing:
             existing.quantity += payload.quantity
             if user.is_authenticated:
@@ -49,6 +51,7 @@ class CartService:
             cart_item = existing
         else:
             from products.models import ProductVariant
+
             variant = ProductVariant.objects.get(id=payload.product_variant_id)
             cart_item = CartItem.objects.create(
                 cart=cart,
@@ -63,7 +66,9 @@ class CartService:
 
     @staticmethod
     @transaction.atomic
-    def update_item(cart: Cart, item: CartItem, payload: CartItemUpdateSchema, user) -> CartItem:
+    def update_item(
+        cart: Cart, item: CartItem, payload: CartItemUpdateSchema, user
+    ) -> CartItem:
         if payload.quantity <= 0:
             raise ValidationError("Quantity must be greater than 0")
         item.quantity = payload.quantity
@@ -95,7 +100,9 @@ class CartService:
         if target.id == source.id:
             raise ValidationError("Cannot merge cart with itself")
         for source_item in source.items.all():
-            existing = target.items.filter(product_variant=source_item.product_variant).first()
+            existing = target.items.filter(
+                product_variant=source_item.product_variant
+            ).first()
             if existing:
                 existing.quantity += source_item.quantity
                 existing.save()

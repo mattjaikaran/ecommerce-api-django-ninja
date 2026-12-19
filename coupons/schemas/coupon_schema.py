@@ -33,7 +33,7 @@ class CouponCreateSchema(Schema):
     discount_type: DiscountType
     discount_value: Decimal = Field(ge=0)
     max_discount_amount: Decimal | None = Field(default=None, ge=0)
-    min_order_amount: Decimal = Field(default=Decimal("0"), ge=0)
+    min_order_amount: Decimal = Field(default=Decimal(0), ge=0)
     usage_limit: int | None = Field(default=None, ge=1)
     usage_limit_per_customer: int | None = Field(default=None, ge=1)
     valid_from: datetime

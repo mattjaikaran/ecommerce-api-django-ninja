@@ -19,9 +19,9 @@ __all__ = [
     "PaymentMethodType",
     "PaymentRefund",
     "PaymentStatus",
+    "PaymentTransaction",
     "RefundReason",
     "RefundStatus",
     "StripeWebhookEvent",
-    "PaymentTransaction",
     "WebhookEventStatus",
 ]

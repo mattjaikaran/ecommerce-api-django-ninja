@@ -1,6 +1,5 @@
 """Tests for PaymentService business logic."""
 
-
 import pytest
 
 from payments.models.choices import PaymentStatus, RefundStatus
@@ -49,16 +48,13 @@ class TestPaymentServiceHandlers:
 
     def test_handle_charge_refunded(self, db):
         from payments.tests.factories import PaymentRefundFactory
+
         refund = PaymentRefundFactory(stripe_refund_id="re_test_789")
 
         event_data = {
             "object": {
                 "id": "ch_test",
-                "refunds": {
-                    "data": [
-                        {"id": "re_test_789", "status": "succeeded"}
-                    ]
-                },
+                "refunds": {"data": [{"id": "re_test_789", "status": "succeeded"}]},
             }
         }
         PaymentService.handle_charge_refunded(event_data)
@@ -69,7 +65,10 @@ class TestPaymentServiceHandlers:
         from decimal import Decimal
 
         from core.tests.factories import UserFactory
+
         txn = PaidTransactionFactory(stripe_charge_id="", stripe_payment_intent_id="")
         user = UserFactory()
         with pytest.raises(ValueError, match="no Stripe charge"):
-            PaymentService.create_refund(txn, Decimal("10.00"), "requested_by_customer", "", user)
+            PaymentService.create_refund(
+                txn, Decimal("10.00"), "requested_by_customer", "", user
+            )
