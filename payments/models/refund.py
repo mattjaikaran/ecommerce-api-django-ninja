@@ -16,8 +16,14 @@ class PaymentRefund(AbstractBaseModel):
     )
     amount = models.DecimalField(max_digits=12, decimal_places=2)
     currency = models.CharField(max_length=3, default="USD")
-    status = models.CharField(max_length=50, choices=RefundStatus.choices, default=RefundStatus.PENDING)
-    reason = models.CharField(max_length=50, choices=RefundReason.choices, default=RefundReason.REQUESTED_BY_CUSTOMER)
+    status = models.CharField(
+        max_length=50, choices=RefundStatus.choices, default=RefundStatus.PENDING
+    )
+    reason = models.CharField(
+        max_length=50,
+        choices=RefundReason.choices,
+        default=RefundReason.REQUESTED_BY_CUSTOMER,
+    )
 
     stripe_refund_id = models.CharField(max_length=255, blank=True)
     gateway_response = models.JSONField(default=dict)

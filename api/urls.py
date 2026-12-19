@@ -6,13 +6,6 @@ from ninja import Redoc
 from ninja_extra import NinjaExtraAPI
 from ninja_jwt.controller import NinjaJWTDefaultController
 
-from coupons.controllers import CouponController
-from feature_flags.controllers import FeatureFlagController
-from gift_cards.controllers import GiftCardController
-from loyalty.controllers import LoyaltyController
-from outbound_webhooks.controllers import WebhookDeliveryController, WebhookEndpointController
-from subscriptions.controllers import CustomerSubscriptionController, SubscriptionPlanController
-from wishlist.controllers import WishlistController
 from analytics.controllers import (
     CustomerAnalyticsController,
     PerformanceMetricController,
@@ -21,7 +14,15 @@ from analytics.controllers import (
 )
 from cart.controllers import CartController, CartItemController
 from core.controllers import AuthController, CustomerController, UserController
+from coupons.controllers import CouponController
+from feature_flags.controllers import FeatureFlagController
+from gift_cards.controllers import GiftCardController
+from loyalty.controllers import LoyaltyController
 from orders.controllers import DiscountController, OrderController
+from outbound_webhooks.controllers import (
+    WebhookDeliveryController,
+    WebhookEndpointController,
+)
 from payments.controllers import PaymentController
 from payments.webhooks import stripe_webhook
 from products.controllers import (
@@ -34,6 +35,11 @@ from products.controllers import (
     ReviewController,
     TagController,
 )
+from subscriptions.controllers import (
+    CustomerSubscriptionController,
+    SubscriptionPlanController,
+)
+from wishlist.controllers import WishlistController
 
 # Health check imports
 from .healthcheck import (
@@ -121,6 +127,7 @@ urlpatterns = [
 # Debug toolbar (development only, excluded during tests)
 if "debug_toolbar" in settings.INSTALLED_APPS:
     from debug_toolbar.toolbar import debug_toolbar_urls
+
     urlpatterns += [*debug_toolbar_urls()]
 
 if settings.DEBUG:

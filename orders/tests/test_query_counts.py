@@ -5,9 +5,9 @@ SQL queries executed stays constant as the number of rows grows.
 """
 
 import pytest
+from django.db import connection
 from django.test import Client
 from django.test.utils import CaptureQueriesContext
-from django.db import connection
 
 from core.tests.factories import AdminUserFactory, CustomerFactory, UserFactory
 from orders.tests.factories import OrderFactory, OrderLineItemFactory
@@ -77,6 +77,7 @@ class TestOrderListQueryCount:
         """Items prefetch must not cause per-order extra queries."""
         # Create orders with different item counts
         from orders.models import Order as OrderModel
+
         variant1 = ProductVariantFactory()
         variant2 = ProductVariantFactory()
         orders = OrderFactory.create_batch(3, customer=self.customer)

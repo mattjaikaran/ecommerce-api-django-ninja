@@ -5,16 +5,15 @@ SQL queries executed stays constant as the number of rows grows.
 """
 
 import pytest
+from django.db import connection
 from django.test import Client
 from django.test.utils import CaptureQueriesContext
-from django.db import connection
 
-from core.tests.factories import AdminUserFactory, UserFactory
+from core.tests.factories import AdminUserFactory
 from products.tests.factories import (
     ProductCategoryFactory,
     ProductFactory,
     ProductVariantFactory,
-    PublishedProductFactory,
 )
 
 

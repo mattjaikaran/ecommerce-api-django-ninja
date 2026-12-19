@@ -36,7 +36,9 @@ class WebhookService:
 
     @staticmethod
     def list_deliveries(endpoint_id: str):
-        return WebhookDelivery.objects.filter(endpoint_id=endpoint_id).order_by("-created_at")
+        return WebhookDelivery.objects.filter(endpoint_id=endpoint_id).order_by(
+            "-created_at"
+        )
 
     @staticmethod
     def redeliver(delivery_id: str) -> WebhookDelivery:

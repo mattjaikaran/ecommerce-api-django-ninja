@@ -15,8 +15,12 @@ class PaymentMethod(AbstractBaseModel):
         null=True,
         blank=True,
     )
-    type = models.CharField(max_length=50, choices=PaymentMethodType.choices, default=PaymentMethodType.CARD)
-    provider = models.CharField(max_length=50, choices=PaymentGateway.choices, default=PaymentGateway.STRIPE)
+    type = models.CharField(
+        max_length=50, choices=PaymentMethodType.choices, default=PaymentMethodType.CARD
+    )
+    provider = models.CharField(
+        max_length=50, choices=PaymentGateway.choices, default=PaymentGateway.STRIPE
+    )
     is_default = models.BooleanField(default=False)
 
     # Stripe references

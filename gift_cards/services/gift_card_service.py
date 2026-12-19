@@ -64,7 +64,9 @@ class GiftCardService:
         )
 
     @staticmethod
-    def redeem(gift_card: GiftCard, amount: Decimal, order_id=None) -> GiftCardTransaction:
+    def redeem(
+        gift_card: GiftCard, amount: Decimal, order_id=None
+    ) -> GiftCardTransaction:
         if gift_card.current_balance < amount:
             raise ValueError("Insufficient gift card balance")
 

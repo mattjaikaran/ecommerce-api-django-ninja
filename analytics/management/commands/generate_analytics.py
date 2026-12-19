@@ -8,7 +8,12 @@ from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from analytics.models import CustomerAnalytics, PerformanceMetric, ProductAnalytics, SalesReport
+from analytics.models import (
+    CustomerAnalytics,
+    PerformanceMetric,
+    ProductAnalytics,
+    SalesReport,
+)
 from analytics.models.choices import MetricType, ReportType, TimePeriod
 from core.models import Customer
 from products.models import Product
@@ -20,8 +25,12 @@ class Command(BaseCommand):
     help = "Generate sample analytics data"
 
     def add_arguments(self, parser):
-        parser.add_argument("--days", type=int, default=30, help="Number of days of daily reports")
-        parser.add_argument("--clear", action="store_true", help="Delete existing analytics data first")
+        parser.add_argument(
+            "--days", type=int, default=30, help="Number of days of daily reports"
+        )
+        parser.add_argument(
+            "--clear", action="store_true", help="Delete existing analytics data first"
+        )
 
     def handle(self, *args, **options):
         days = options["days"]
@@ -29,7 +38,9 @@ class Command(BaseCommand):
 
         admin = User.objects.filter(is_superuser=True).first()
         if not admin:
-            self.stdout.write(self.style.ERROR("No superuser found. Run create_superuser first."))
+            self.stdout.write(
+                self.style.ERROR("No superuser found. Run create_superuser first.")
+            )
             return
 
         if clear:
@@ -61,10 +72,14 @@ class Command(BaseCommand):
                     total_orders=orders,
                     total_items_sold=orders * random.randint(1, 4),
                     average_order_value=revenue / orders,
-                    total_discounts=Decimal(str(round(random.uniform(0, float(revenue) * 0.1), 2))),
+                    total_discounts=Decimal(
+                        str(round(random.uniform(0, float(revenue) * 0.1), 2))
+                    ),
                     total_refunds=refunds,
                     total_tax=Decimal(str(round(float(revenue) * 0.08, 2))),
-                    total_shipping=Decimal(str(round(random.uniform(0, orders * 10), 2))),
+                    total_shipping=Decimal(
+                        str(round(random.uniform(0, orders * 10), 2))
+                    ),
                     net_revenue=revenue - refunds,
                     new_customers=random.randint(0, 20),
                     returning_customers=random.randint(0, orders),
@@ -124,7 +139,9 @@ class Command(BaseCommand):
                     units_sold=units,
                     revenue=revenue,
                     views=views,
-                    conversion_rate=Decimal(str(round(units / views * 100, 2))) if views else Decimal("0.00"),
+                    conversion_rate=Decimal(str(round(units / views * 100, 2)))
+                    if views
+                    else Decimal("0.00"),
                     returns=random.randint(0, max(1, units // 10)),
                     created_by=admin,
                     updated_by=admin,
@@ -139,7 +156,11 @@ class Command(BaseCommand):
         for metric_type in MetricType:
             value = Decimal(str(round(random.uniform(100, 10000), 4)))
             previous = Decimal(str(round(random.uniform(100, 10000), 4)))
-            change = ((value - previous) / previous * 100).quantize(Decimal("0.01")) if previous else None
+            change = (
+                ((value - previous) / previous * 100).quantize(Decimal("0.01"))
+                if previous
+                else None
+            )
             _, created = PerformanceMetric.objects.get_or_create(
                 metric_type=metric_type,
                 period=TimePeriod.DAILY,

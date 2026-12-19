@@ -1,6 +1,6 @@
 import uuid
 
-from django.core.validators import MaxValueValidator, MinValueValidator
+from django.core.validators import MinValueValidator
 from django.db import models
 
 from core.models import AbstractBaseModel, Customer, CustomerGroup

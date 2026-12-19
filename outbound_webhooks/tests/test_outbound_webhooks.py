@@ -9,7 +9,10 @@ from outbound_webhooks.models import WebhookDelivery, WebhookEndpoint
 from outbound_webhooks.models.webhook_delivery import DeliveryStatus
 from outbound_webhooks.services import WebhookService
 from outbound_webhooks.signals import fire_webhook_event
-from outbound_webhooks.tests.factories import WebhookDeliveryFactory, WebhookEndpointFactory
+from outbound_webhooks.tests.factories import (
+    WebhookDeliveryFactory,
+    WebhookEndpointFactory,
+)
 
 
 @pytest.mark.django_db
@@ -42,7 +45,9 @@ class TestWebhookSignal:
 
         with patch("outbound_webhooks.signals.deliver_webhook") as mock_task:
             mock_task.delay = MagicMock()
-            fire_webhook_event("order.created", {"id": "abc", "status": "pending", "total": "50.00"})
+            fire_webhook_event(
+                "order.created", {"id": "abc", "status": "pending", "total": "50.00"}
+            )
 
         deliveries = WebhookDelivery.objects.filter(event_type="order.created")
         assert deliveries.count() == 1

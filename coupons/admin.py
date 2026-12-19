@@ -14,8 +14,14 @@ class CouponUsageInline(TabularInline):
 @admin.register(Coupon)
 class CouponAdmin(ModelAdmin):
     list_display = (
-        "code", "discount_type", "discount_value", "used_count",
-        "usage_limit", "valid_from", "valid_to", "is_active",
+        "code",
+        "discount_type",
+        "discount_value",
+        "used_count",
+        "usage_limit",
+        "valid_from",
+        "valid_to",
+        "is_active",
     )
     list_filter = ("discount_type", "is_active")
     search_fields = ("code", "description")

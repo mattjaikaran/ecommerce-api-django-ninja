@@ -29,7 +29,13 @@ def send_low_stock_alerts(self) -> None:
                 is_active=True,
             )
             .select_related("product")
-            .values("id", "sku", "inventory_quantity", "low_stock_threshold", "product__name")
+            .values(
+                "id",
+                "sku",
+                "inventory_quantity",
+                "low_stock_threshold",
+                "product__name",
+            )
         )
 
         if not low_stock:

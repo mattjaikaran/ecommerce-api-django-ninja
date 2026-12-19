@@ -18,11 +18,9 @@ import pytest
 
 from core.tests.factories import CustomerFactory, UserFactory
 from orders.tests.factories import ConfirmedOrderFactory
-from payments.models import PaymentMethod, PaymentRefund, PaymentTransaction
 from payments.models.choices import PaymentGateway, PaymentStatus, RefundStatus
 from payments.services import PaymentService
 from payments.tests.factories import (
-    FailedTransactionFactory,
     PaidTransactionFactory,
     PaymentMethodFactory,
     PaymentRefundFactory,
@@ -35,6 +33,7 @@ pytestmark = pytest.mark.django_db
 # ---------------------------------------------------------------------------
 # attach_payment_method
 # ---------------------------------------------------------------------------
+
 
 class TestPaymentServiceAttachPaymentMethod:
     def _fake_pm_data(self, pm_id="pm_test_abc"):
@@ -65,7 +64,9 @@ class TestPaymentServiceAttachPaymentMethod:
         monkeypatch.setattr("stripe.PaymentMethod.retrieve", fake_retrieve)
         monkeypatch.setattr("stripe.PaymentMethod.attach", fake_attach)
 
-        pm = PaymentService.attach_payment_method(user, "pm_test_xyz", set_default=False)
+        pm = PaymentService.attach_payment_method(
+            user, "pm_test_xyz", set_default=False
+        )
 
         assert pm.pk is not None
         assert pm.stripe_payment_method_id == "pm_test_xyz"
@@ -86,7 +87,12 @@ class TestPaymentServiceAttachPaymentMethod:
         def fake_retrieve(pm_id):
             return {
                 "id": pm_id,
-                "card": {"last4": "1234", "brand": "mastercard", "exp_month": 6, "exp_year": 2030},
+                "card": {
+                    "last4": "1234",
+                    "brand": "mastercard",
+                    "exp_month": 6,
+                    "exp_year": 2030,
+                },
             }
 
         def fake_attach(pm_id, customer):
@@ -123,7 +129,9 @@ class TestPaymentServiceAttachPaymentMethod:
         monkeypatch.setattr("stripe.PaymentMethod.retrieve", fake_retrieve)
         monkeypatch.setattr("stripe.PaymentMethod.attach", fake_attach)
 
-        new_pm = PaymentService.attach_payment_method(user, "pm_new_default", set_default=True)
+        new_pm = PaymentService.attach_payment_method(
+            user, "pm_new_default", set_default=True
+        )
 
         assert new_pm.is_default is True
         # The existing default for this customer should be unset
@@ -136,6 +144,7 @@ class TestPaymentServiceAttachPaymentMethod:
 # ---------------------------------------------------------------------------
 # create_payment_intent
 # ---------------------------------------------------------------------------
+
 
 class TestPaymentServiceCreatePaymentIntent:
     def test_create_payment_intent_creates_transaction(self, monkeypatch):
@@ -216,6 +225,7 @@ class TestPaymentServiceCreatePaymentIntent:
 # create_refund
 # ---------------------------------------------------------------------------
 
+
 class TestPaymentServiceCreateRefund:
     def test_create_refund_via_charge_id(self, monkeypatch):
         user = UserFactory()
@@ -291,9 +301,7 @@ class TestPaymentServiceCreateRefund:
 
         monkeypatch.setattr("stripe.Refund.create", fake_create)
 
-        PaymentService.create_refund(
-            txn, Decimal("10.00"), "fraudulent", "", user
-        )
+        PaymentService.create_refund(txn, Decimal("10.00"), "fraudulent", "", user)
 
         assert "charge" in captured_kwargs
         assert captured_kwargs["charge"] == "ch_preferred"
@@ -328,6 +336,7 @@ class TestPaymentServiceCreateRefund:
 # ---------------------------------------------------------------------------
 # Webhook handlers — extended edge cases
 # ---------------------------------------------------------------------------
+
 
 class TestPaymentIntentSucceededHandler:
     def test_updates_status_and_charge_id(self):

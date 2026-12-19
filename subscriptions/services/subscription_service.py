@@ -1,9 +1,8 @@
 import logging
-from datetime import datetime, timezone as dt_timezone
+from datetime import UTC, datetime
 
 import stripe
 from django.conf import settings
-from django.utils import timezone
 
 from subscriptions.models import CustomerSubscription, SubscriptionPlan
 from subscriptions.models.customer_subscription import SubscriptionStatus
@@ -34,7 +33,10 @@ class SubscriptionService:
         )
         subscription.cancel_at_period_end = True
         subscription.save(update_fields=["cancel_at_period_end", "updated_at"])
-        logger.info("subscription canceled at period end: %s", subscription.stripe_subscription_id)
+        logger.info(
+            "subscription canceled at period end: %s",
+            subscription.stripe_subscription_id,
+        )
         return subscription
 
     @staticmethod
@@ -60,7 +62,7 @@ class SubscriptionService:
         def _ts(val):
             if val is None:
                 return None
-            return datetime.fromtimestamp(val, tz=dt_timezone.utc)
+            return datetime.fromtimestamp(val, tz=UTC)
 
         sub, _ = CustomerSubscription.objects.update_or_create(
             stripe_subscription_id=stripe_sub_id,
@@ -68,9 +70,13 @@ class SubscriptionService:
                 "stripe_customer_id": stripe_customer_id,
                 "status": status,
                 "plan": plan,
-                "current_period_start": _ts(stripe_sub_dict.get("current_period_start")),
+                "current_period_start": _ts(
+                    stripe_sub_dict.get("current_period_start")
+                ),
                 "current_period_end": _ts(stripe_sub_dict.get("current_period_end")),
-                "cancel_at_period_end": stripe_sub_dict.get("cancel_at_period_end", False),
+                "cancel_at_period_end": stripe_sub_dict.get(
+                    "cancel_at_period_end", False
+                ),
                 "canceled_at": _ts(stripe_sub_dict.get("canceled_at")),
                 "trial_end": _ts(stripe_sub_dict.get("trial_end")),
             },

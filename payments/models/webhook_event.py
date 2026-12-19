@@ -13,7 +13,11 @@ class StripeWebhookEvent(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     stripe_event_id = models.CharField(max_length=255, unique=True)
     event_type = models.CharField(max_length=255)
-    status = models.CharField(max_length=50, choices=WebhookEventStatus.choices, default=WebhookEventStatus.RECEIVED)
+    status = models.CharField(
+        max_length=50,
+        choices=WebhookEventStatus.choices,
+        default=WebhookEventStatus.RECEIVED,
+    )
     payload = models.JSONField(default=dict)
     error = models.TextField(blank=True)
     received_at = models.DateTimeField(auto_now_add=True)

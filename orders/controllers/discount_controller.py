@@ -66,9 +66,12 @@ class DiscountController:
         )
 
         # Update order discount total
-        total_discounts = OrderDiscount.objects.filter(order=order).aggregate(
-            total=models.Sum("amount")
-        )["total"] or 0
+        total_discounts = (
+            OrderDiscount.objects.filter(order=order).aggregate(
+                total=models.Sum("amount")
+            )["total"]
+            or 0
+        )
         order.discount_amount = total_discounts
         order.total = (
             order.subtotal
@@ -84,9 +87,7 @@ class DiscountController:
     @handle_exceptions
     @log_api_call()
     @transaction.atomic
-    def update_discount(
-        self, request, discount_id: str, payload: DiscountUpdateSchema
-    ):
+    def update_discount(self, request, discount_id: str, payload: DiscountUpdateSchema):
         """Update an existing discount."""
         discount = get_object_or_404(OrderDiscount, id=discount_id)
         order = discount.order
@@ -100,9 +101,12 @@ class DiscountController:
         discount.save()
 
         # Recalculate order discount total
-        total_discounts = OrderDiscount.objects.filter(order=order).aggregate(
-            total=models.Sum("amount")
-        )["total"] or 0
+        total_discounts = (
+            OrderDiscount.objects.filter(order=order).aggregate(
+                total=models.Sum("amount")
+            )["total"]
+            or 0
+        )
         order.discount_amount = total_discounts
         order.total = (
             order.subtotal
@@ -127,9 +131,12 @@ class DiscountController:
         discount.save()
 
         # Recalculate order discount total (exclude soft-deleted)
-        total_discounts = OrderDiscount.objects.filter(
-            order=order, is_deleted=False
-        ).aggregate(total=models.Sum("amount"))["total"] or 0
+        total_discounts = (
+            OrderDiscount.objects.filter(order=order, is_deleted=False).aggregate(
+                total=models.Sum("amount")
+            )["total"]
+            or 0
+        )
         order.discount_amount = total_discounts
         order.total = (
             order.subtotal

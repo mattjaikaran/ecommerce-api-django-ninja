@@ -124,11 +124,22 @@ class UserController:
         """Get a specific user by ID. Users can access their own profile; admins can access any."""
         if not request.user.is_staff and str(request.user.id) != str(user_id):
             from api.exceptions import APIPermissionError
+
             raise APIPermissionError("Permission denied")
         user = get_object_or_404(User, id=user_id)
         return 200, UserSchema.from_orm(user)
 
-    @http_put("/{user_id}", response={200: UserSchema, 400: dict, 404: dict, 401: dict, 403: dict, 409: dict})
+    @http_put(
+        "/{user_id}",
+        response={
+            200: UserSchema,
+            400: dict,
+            404: dict,
+            401: dict,
+            403: dict,
+            409: dict,
+        },
+    )
     @update_endpoint(require_admin=True)
     def update_user(self, request, user_id: UUID, payload: UserUpdateSchema):
         """Update a user's information."""

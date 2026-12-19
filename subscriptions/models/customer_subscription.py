@@ -25,7 +25,9 @@ class CustomerSubscription(models.Model):
     stripe_subscription_id = models.CharField(max_length=200, unique=True)
     stripe_customer_id = models.CharField(max_length=200)
     status = models.CharField(
-        max_length=20, choices=SubscriptionStatus.choices, default=SubscriptionStatus.INCOMPLETE
+        max_length=20,
+        choices=SubscriptionStatus.choices,
+        default=SubscriptionStatus.INCOMPLETE,
     )
     current_period_start = models.DateTimeField(null=True, blank=True)
     current_period_end = models.DateTimeField(null=True, blank=True)

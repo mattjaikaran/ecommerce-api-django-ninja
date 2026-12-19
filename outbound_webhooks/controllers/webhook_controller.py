@@ -33,7 +33,9 @@ class WebhookEndpointController:
         return 200, endpoint
 
     @http_put("/{endpoint_id}", response={200: WebhookEndpointSchema})
-    def update_endpoint(self, request, endpoint_id: str, payload: WebhookEndpointUpdateSchema):
+    def update_endpoint(
+        self, request, endpoint_id: str, payload: WebhookEndpointUpdateSchema
+    ):
         endpoint = get_object_or_404(WebhookEndpoint, id=endpoint_id)
         endpoint = WebhookService.update_endpoint(endpoint, payload)
         return 200, endpoint
