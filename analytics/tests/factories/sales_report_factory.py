@@ -22,18 +22,26 @@ class SalesReportFactory(factory.django.DjangoModelFactory):
     )
     period_end = factory.LazyAttribute(lambda obj: obj.period_start + timedelta(days=1))
     total_revenue = factory.Faker(
-        "pydecimal", left_digits=5, right_digits=2, positive=True, min_value=Decimal("100.00")
+        "pydecimal",
+        left_digits=5,
+        right_digits=2,
+        positive=True,
+        min_value=Decimal("100.00"),
     )
     total_orders = factory.Faker("random_int", min=1, max=100)
     total_items_sold = factory.Faker("random_int", min=1, max=300)
     average_order_value = factory.LazyAttribute(
-        lambda obj: obj.total_revenue / obj.total_orders if obj.total_orders else Decimal("0.00")
+        lambda obj: obj.total_revenue / obj.total_orders
+        if obj.total_orders
+        else Decimal("0.00")
     )
     total_discounts = Decimal("0.00")
     total_refunds = Decimal("0.00")
     total_tax = Decimal("0.00")
     total_shipping = Decimal("0.00")
-    net_revenue = factory.LazyAttribute(lambda obj: obj.total_revenue - obj.total_refunds)
+    net_revenue = factory.LazyAttribute(
+        lambda obj: obj.total_revenue - obj.total_refunds
+    )
     new_customers = factory.Faker("random_int", min=0, max=20)
     returning_customers = factory.Faker("random_int", min=0, max=50)
     created_by = factory.SubFactory(UserFactory)

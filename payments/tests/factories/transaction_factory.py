@@ -19,7 +19,13 @@ class PaymentTransactionFactory(factory.django.DjangoModelFactory):
     payment_method = factory.SubFactory(PaymentMethodFactory)
     gateway = PaymentGateway.STRIPE
     status = PaymentStatus.PENDING
-    amount = factory.Faker("pydecimal", left_digits=3, right_digits=2, positive=True, min_value=Decimal("1.00"))
+    amount = factory.Faker(
+        "pydecimal",
+        left_digits=3,
+        right_digits=2,
+        positive=True,
+        min_value=Decimal("1.00"),
+    )
     currency = "USD"
     fee = Decimal("0.00")
     stripe_payment_intent_id = factory.Sequence(lambda n: f"pi_test_{n:06d}")

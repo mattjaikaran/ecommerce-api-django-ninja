@@ -112,7 +112,12 @@ class TestUserController:
     def test_update_user_profile(self):
         """Test updating user profile."""
         user = UserFactory()
-        update_data = {"first_name": "Updated", "last_name": "Name", "username": user.username, "email": user.email}
+        update_data = {
+            "first_name": "Updated",
+            "last_name": "Name",
+            "username": user.username,
+            "email": user.email,
+        }
 
         response = self.client.put(
             f"/api/users/{user.id}", data=update_data, content_type="application/json"

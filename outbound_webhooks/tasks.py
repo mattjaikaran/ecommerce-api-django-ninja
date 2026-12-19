@@ -21,7 +21,9 @@ def deliver_webhook(self, delivery_id: str) -> None:
     from outbound_webhooks.models.webhook_delivery import DeliveryStatus
 
     try:
-        delivery = WebhookDelivery.objects.select_related("endpoint").get(id=delivery_id)
+        delivery = WebhookDelivery.objects.select_related("endpoint").get(
+            id=delivery_id
+        )
     except WebhookDelivery.DoesNotExist:
         logger.error("deliver_webhook: delivery %s not found", delivery_id)
         return
@@ -59,7 +61,9 @@ def deliver_webhook(self, delivery_id: str) -> None:
             endpoint.failure_count = 0
             endpoint.last_success_at = timezone.now()
             endpoint.save(update_fields=["failure_count", "last_success_at"])
-            logger.info("deliver_webhook: success %s -> %s", delivery.event_type, endpoint.url)
+            logger.info(
+                "deliver_webhook: success %s -> %s", delivery.event_type, endpoint.url
+            )
         else:
             delivery.save()
             endpoint.failure_count += 1
@@ -68,7 +72,9 @@ def deliver_webhook(self, delivery_id: str) -> None:
                 "deliver_webhook: non-2xx %s for %s", response.status_code, delivery_id
             )
             if delivery.attempt_count < 3:
-                raise self.retry(countdown=60 * (2 ** delivery.attempt_count), max_retries=3)
+                raise self.retry(
+                    countdown=60 * (2**delivery.attempt_count), max_retries=3
+                )
             delivery.status = DeliveryStatus.FAILED
             delivery.save(update_fields=["status"])
 
@@ -79,6 +85,8 @@ def deliver_webhook(self, delivery_id: str) -> None:
         endpoint.save(update_fields=["failure_count"])
         logger.exception("deliver_webhook: request error for %s", delivery_id)
         if delivery.attempt_count < 3:
-            raise self.retry(exc=exc, countdown=60 * (2 ** delivery.attempt_count), max_retries=3)
+            raise self.retry(
+                exc=exc, countdown=60 * (2**delivery.attempt_count), max_retries=3
+            )
         delivery.status = DeliveryStatus.FAILED
         delivery.save(update_fields=["status"])

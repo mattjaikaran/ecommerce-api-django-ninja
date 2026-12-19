@@ -43,7 +43,13 @@ class TestOrderController:
             "shipping_amount": "10.00",
             "tax_amount": "8.00",
             "total": "118.00",
-            "items": [{"product_variant_id": str(variant.id), "quantity": 1, "unit_price": "100.00"}],
+            "items": [
+                {
+                    "product_variant_id": str(variant.id),
+                    "quantity": 1,
+                    "unit_price": "100.00",
+                }
+            ],
         }
 
         response = self.client.post(

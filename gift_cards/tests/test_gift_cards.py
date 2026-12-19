@@ -5,7 +5,6 @@ import pytest
 from django.http import Http404
 from django.utils import timezone
 
-from gift_cards.models import GiftCard, GiftCardTransaction
 from gift_cards.models.gift_card_transaction import TransactionType
 from gift_cards.services import GiftCardService
 from gift_cards.tests.factories import GiftCardFactory
@@ -36,7 +35,9 @@ class TestGiftCardGeneration:
 @pytest.mark.django_db
 class TestGiftCardRedemption:
     def test_redeem_deducts_balance(self):
-        gc = GiftCardFactory(initial_balance=Decimal("100.00"), current_balance=Decimal("100.00"))
+        gc = GiftCardFactory(
+            initial_balance=Decimal("100.00"), current_balance=Decimal("100.00")
+        )
         txn = GiftCardService.redeem(gc, Decimal("30.00"))
         gc.refresh_from_db()
         assert gc.current_balance == Decimal("70.00")
@@ -44,7 +45,9 @@ class TestGiftCardRedemption:
         assert txn.amount == Decimal("-30.00")
 
     def test_redeem_insufficient_balance_raises(self):
-        gc = GiftCardFactory(initial_balance=Decimal("10.00"), current_balance=Decimal("10.00"))
+        gc = GiftCardFactory(
+            initial_balance=Decimal("10.00"), current_balance=Decimal("10.00")
+        )
         with pytest.raises(ValueError, match="Insufficient"):
             GiftCardService.redeem(gc, Decimal("50.00"))
 

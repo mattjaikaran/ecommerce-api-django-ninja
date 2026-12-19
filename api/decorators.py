@@ -38,7 +38,9 @@ HTTP_OK = 200
 TUPLE_RESPONSE_LENGTH = 2
 
 
-def handle_exceptions(_func: Callable | None = None, *, return_500_on_error: bool = True) -> Callable:
+def handle_exceptions(
+    _func: Callable | None = None, *, return_500_on_error: bool = True
+) -> Callable:
     """Comprehensive exception handler decorator.
 
     Usable as @handle_exceptions or @handle_exceptions().
@@ -60,6 +62,7 @@ def handle_exceptions(_func: Callable | None = None, *, return_500_on_error: boo
             except IntegrityError as e:
                 logger.warning("Integrity error in %s: %s", func.__name__, e)
                 from .exceptions import ConflictError
+
                 error = ConflictError("A resource with that value already exists")
                 return error.status_code, error.to_dict()
             except ValidationError as e:
@@ -69,6 +72,7 @@ def handle_exceptions(_func: Callable | None = None, *, return_500_on_error: boo
                 logger.warning("Django validation error in %s: %s", func.__name__, e)
                 msgs = list(e.messages) if hasattr(e, "messages") else [str(e)]
                 from .exceptions import ValidationError as APIValidationError
+
                 api_err = APIValidationError(msgs[0] if msgs else "Validation error")
                 return api_err.status_code, api_err.to_dict()
             except NinjaHttpError:
@@ -120,7 +124,9 @@ def log_api_call(
                 client_ip = get_client_ip(request)
                 user = getattr(request, "user", None)
                 user_info = f"user={user.username if user and user.is_authenticated else 'anonymous'}"
-                log_message = f"API Call: {func.__name__} | {user_info} | IP={client_ip}"
+                log_message = (
+                    f"API Call: {func.__name__} | {user_info} | IP={client_ip}"
+                )
                 if include_request_data and hasattr(request, "data"):
                     log_message += f" | Request: {request.data}"
                 logger.log(log_level, log_message)
@@ -129,11 +135,15 @@ def log_api_call(
                 result = func(self, *args, **kwargs)
             except Exception:
                 execution_time = time.time() - start_time
-                logger.exception("API Error: %s | Time=%.3fs", func.__name__, execution_time)
+                logger.exception(
+                    "API Error: %s | Time=%.3fs", func.__name__, execution_time
+                )
                 raise
             else:
                 execution_time = time.time() - start_time
-                log_message = f"API Success: {func.__name__} | Time={execution_time:.3f}s"
+                log_message = (
+                    f"API Success: {func.__name__} | Time={execution_time:.3f}s"
+                )
                 if include_response_data:
                     log_message += f" | Response: {result}"
                 logger.log(log_level, log_message)

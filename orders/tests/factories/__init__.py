@@ -15,13 +15,13 @@ from .order_line_item_factory import (
 )
 
 __all__ = [
-    "OrderFactory",
-    "DraftOrderFactory",
-    "ConfirmedOrderFactory",
-    "ShippedOrderFactory",
-    "DeliveredOrderFactory",
-    "CancelledOrderFactory",
-    "OrderLineItemFactory",
-    "SingleItemLineFactory",
     "BulkItemLineFactory",
+    "CancelledOrderFactory",
+    "ConfirmedOrderFactory",
+    "DeliveredOrderFactory",
+    "DraftOrderFactory",
+    "OrderFactory",
+    "OrderLineItemFactory",
+    "ShippedOrderFactory",
+    "SingleItemLineFactory",
 ]

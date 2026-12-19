@@ -18,7 +18,9 @@ logger = logging.getLogger(__name__)
     queue="payments",
     name="payments.tasks.dispatch_stripe_event",
 )
-def dispatch_stripe_event(self, webhook_log_id: str, event_type: str, event_data: dict) -> None:
+def dispatch_stripe_event(
+    self, webhook_log_id: str, event_type: str, event_data: dict
+) -> None:
     """Route a Stripe webhook event to the appropriate handler."""
     from payments.services import PaymentService
 

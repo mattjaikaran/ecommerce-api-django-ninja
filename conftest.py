@@ -6,7 +6,9 @@ def _kill_test_db_connections():
     """Kill all connections to test_ecommerce_db via the postgres maintenance DB."""
     try:
         import os
+
         import psycopg2
+
         conn = psycopg2.connect(
             dbname=os.environ.get("MAINTENANCE_DB", "postgres"),
             user=os.environ.get("DB_USER", os.environ.get("USER", "")),
@@ -66,5 +68,3 @@ def allow_test_server_host(settings):
     # Close connections after each test to avoid leaving idle-in-transaction sessions
     # that block the test DB from being dropped on teardown.
     settings.CONN_MAX_AGE = 0
-
-

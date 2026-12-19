@@ -2,7 +2,6 @@ from unittest.mock import patch
 
 import pytest
 
-from feature_flags.models import FeatureFlag
 from feature_flags.services import is_flag_enabled
 from feature_flags.tests.factories import FeatureFlagFactory
 
@@ -38,7 +37,9 @@ class TestFeatureFlagService:
         assert result is True
 
     def test_disabled_flag_returns_false(self):
-        FeatureFlagFactory(name="disabled_flag", is_enabled=False, rollout_percentage=100)
+        FeatureFlagFactory(
+            name="disabled_flag", is_enabled=False, rollout_percentage=100
+        )
 
         with patch("feature_flags.services.feature_flag_service.cache") as mock_cache:
             mock_cache.get.return_value = None
@@ -48,13 +49,21 @@ class TestFeatureFlagService:
 
     def test_cache_hit_enabled(self):
         with patch("feature_flags.services.feature_flag_service.cache") as mock_cache:
-            mock_cache.get.return_value = {"enabled": True, "rollout": 100, "allowed_user_ids": []}
+            mock_cache.get.return_value = {
+                "enabled": True,
+                "rollout": 100,
+                "allowed_user_ids": [],
+            }
             result = is_flag_enabled("cached_flag")
         assert result is True
 
     def test_cache_hit_disabled(self):
         with patch("feature_flags.services.feature_flag_service.cache") as mock_cache:
-            mock_cache.get.return_value = {"enabled": False, "rollout": 0, "allowed_user_ids": []}
+            mock_cache.get.return_value = {
+                "enabled": False,
+                "rollout": 0,
+                "allowed_user_ids": [],
+            }
             result = is_flag_enabled("cached_disabled")
         assert result is False
 

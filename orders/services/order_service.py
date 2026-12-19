@@ -48,7 +48,9 @@ class OrderService:
         """Raise 404 unless the customer belongs to the request user (or staff)."""
         if request_user.is_staff:
             return
-        owned = Customer.objects.filter(id=payload.customer_id, user=request_user).exists()
+        owned = Customer.objects.filter(
+            id=payload.customer_id, user=request_user
+        ).exists()
         if not owned:
             raise NotFoundError("Customer not found")
 
@@ -107,9 +109,7 @@ class OrderService:
                     )
                 return key_record.order, False
 
-            order = OrderService._create_order(
-                payload, request_user, request_meta
-            )
+            order = OrderService._create_order(payload, request_user, request_meta)
             key_record.order = order
             key_record.save(update_fields=["order", "updated_at"])
             return order, True
@@ -124,7 +124,9 @@ class OrderService:
         return f"ORD-{date_part}-{uuid.uuid4().hex[:8].upper()}"
 
     @staticmethod
-    def _create_order(payload: OrderCreateSchema, request_user, request_meta: dict) -> Order:
+    def _create_order(
+        payload: OrderCreateSchema, request_user, request_meta: dict
+    ) -> Order:
         order = Order.objects.create(
             order_number=OrderService._generate_order_number(),
             customer_id=payload.customer_id,
@@ -148,6 +150,7 @@ class OrderService:
         subtotal = Decimal("0.00")
         for item in payload.items:
             from products.models import ProductVariant
+
             variant = ProductVariant.objects.get(id=item["product_variant_id"])
             quantity = item["quantity"]
             unit_price = variant.price
@@ -193,9 +196,7 @@ class OrderService:
             return order
         allowed = ORDER_STATUS_TRANSITIONS.get(order.status, set())
         if not force and new_status not in allowed:
-            message = (
-                f"Order cannot transition from {order.status} to {new_status}"
-            )
+            message = f"Order cannot transition from {order.status} to {new_status}"
             raise ConflictError(message)
         old_status = order.status
         order.status = new_status
@@ -236,9 +237,12 @@ class OrderService:
 
     @staticmethod
     @transaction.atomic
-    def add_item(order: Order, payload: OrderLineItemCreateSchema, request_user) -> OrderLineItem:
+    def add_item(
+        order: Order, payload: OrderLineItemCreateSchema, request_user
+    ) -> OrderLineItem:
         OrderService.assert_editable(order)
         from products.models import ProductVariant
+
         variant = ProductVariant.objects.get(id=payload.product_variant_id)
         quantity = payload.quantity
         unit_price = variant.price
@@ -261,7 +265,12 @@ class OrderService:
 
     @staticmethod
     @transaction.atomic
-    def update_item(order: Order, item: OrderLineItem, payload: OrderLineItemUpdateSchema, request_user) -> OrderLineItem:
+    def update_item(
+        order: Order,
+        item: OrderLineItem,
+        payload: OrderLineItemUpdateSchema,
+        request_user,
+    ) -> OrderLineItem:
         OrderService.assert_editable(order)
         old_total = item.total
         item.quantity = payload.quantity

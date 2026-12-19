@@ -26,6 +26,7 @@ def user(db):
 @pytest.fixture
 def auth_client(client, user):
     from ninja_jwt.tokens import RefreshToken as NinjaRefreshToken
+
     try:
         token = NinjaRefreshToken.for_user(user)
         client.defaults["HTTP_AUTHORIZATION"] = f"Bearer {token.access_token}"
@@ -59,6 +60,7 @@ class TestPaymentTransactionEndpoints:
 
     def test_transaction_detail_not_found(self, client):
         import uuid
+
         response = client.get(f"/api/payments/transactions/{uuid.uuid4()}")
         assert response.status_code in (401, 403, 404)
 
@@ -123,7 +125,9 @@ class TestStripeWebhook:
         data = response.json()
         assert data["status"] == "already_processed"
 
-    def test_webhook_valid_signature_queues_event(self, db, client, settings, monkeypatch):
+    def test_webhook_valid_signature_queues_event(
+        self, db, client, settings, monkeypatch
+    ):
         """Valid webhook with correct signature is accepted and queued."""
         import stripe
 
@@ -134,11 +138,15 @@ class TestStripeWebhook:
             "data": {"object": {}},
         }
 
-        monkeypatch.setattr(stripe.Webhook, "construct_event", lambda *a, **kw: fake_event)
+        monkeypatch.setattr(
+            stripe.Webhook, "construct_event", lambda *a, **kw: fake_event
+        )
 
         # Patch Celery task so it doesn't actually run
         from unittest.mock import MagicMock
+
         import payments.tasks as tasks_module
+
         mock_task = MagicMock()
         mock_task.delay = MagicMock()
         monkeypatch.setattr(tasks_module, "dispatch_stripe_event", mock_task)
@@ -157,6 +165,7 @@ class TestStripeWebhook:
 
     def test_webhook_unknown_event_ignored(self, db, client, settings, monkeypatch):
         import stripe
+
         settings.STRIPE_WEBHOOK_SECRET = "whsec_test"
         fake_event = {
             "id": "evt_unknown_type",
@@ -164,7 +173,9 @@ class TestStripeWebhook:
             "data": {"object": {}},
         }
 
-        monkeypatch.setattr(stripe.Webhook, "construct_event", lambda *a, **kw: fake_event)
+        monkeypatch.setattr(
+            stripe.Webhook, "construct_event", lambda *a, **kw: fake_event
+        )
 
         payload = json.dumps(fake_event).encode()
         response = client.post(

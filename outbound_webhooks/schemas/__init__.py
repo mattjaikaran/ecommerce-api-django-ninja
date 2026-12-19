@@ -6,8 +6,8 @@ from .webhook_schema import (
 )
 
 __all__ = [
-    "WebhookEndpointSchema",
-    "WebhookEndpointCreateSchema",
-    "WebhookEndpointUpdateSchema",
     "WebhookDeliverySchema",
+    "WebhookEndpointCreateSchema",
+    "WebhookEndpointSchema",
+    "WebhookEndpointUpdateSchema",
 ]

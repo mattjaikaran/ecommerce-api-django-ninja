@@ -43,7 +43,12 @@ class CouponService:
                 f"Minimum order amount of {coupon.min_order_amount} required for this coupon"
             )
 
-        if coupon.customer_group_id and not customer.customer_groups.filter(pk=coupon.customer_group_id).exists():
+        if (
+            coupon.customer_group_id
+            and not customer.customer_groups.filter(
+                pk=coupon.customer_group_id
+            ).exists()
+        ):
             raise ValidationError("This coupon is not valid for your customer group")
 
         if coupon.restricted_customers.exists():
@@ -55,12 +60,16 @@ class CouponService:
                 coupon=coupon, customer=customer
             ).count()
             if customer_uses >= coupon.usage_limit_per_customer:
-                raise ValidationError("You have already used this coupon the maximum number of times")
+                raise ValidationError(
+                    "You have already used this coupon the maximum number of times"
+                )
 
     @staticmethod
     def calculate_discount(coupon: Coupon, subtotal: Decimal) -> Decimal:
         if coupon.discount_type == DiscountType.PERCENTAGE:
-            discount = (subtotal * coupon.discount_value / Decimal("100")).quantize(Decimal("0.01"))
+            discount = (subtotal * coupon.discount_value / Decimal(100)).quantize(
+                Decimal("0.01")
+            )
             if coupon.max_discount_amount is not None:
                 discount = min(discount, coupon.max_discount_amount)
             return discount
@@ -74,19 +83,25 @@ class CouponService:
         return Decimal("0.00")
 
     @staticmethod
-    def calculate_shipping_discount(coupon: Coupon, shipping_amount: Decimal) -> Decimal:
+    def calculate_shipping_discount(
+        coupon: Coupon, shipping_amount: Decimal
+    ) -> Decimal:
         if coupon.discount_type == DiscountType.FREE_SHIPPING:
             return shipping_amount
         return Decimal("0.00")
 
     @staticmethod
     @transaction.atomic
-    def apply_to_order(coupon: Coupon, customer: Customer, order, request_user) -> Decimal:
+    def apply_to_order(
+        coupon: Coupon, customer: Customer, order, request_user
+    ) -> Decimal:
         """Validate, record usage, and return the discount amount applied to order."""
         CouponService.validate(coupon, customer, order.subtotal)
 
         discount = CouponService.calculate_discount(coupon, order.subtotal)
-        shipping_discount = CouponService.calculate_shipping_discount(coupon, order.shipping_amount)
+        shipping_discount = CouponService.calculate_shipping_discount(
+            coupon, order.shipping_amount
+        )
         total_discount = discount + shipping_discount
 
         CouponUsage.objects.create(
@@ -101,18 +116,29 @@ class CouponService:
         coupon.used_count += 1
         coupon.save(update_fields=["used_count", "updated_at"])
 
-        order.discount_amount = (order.discount_amount or Decimal("0.00")) + total_discount
-        order.shipping_amount = max(Decimal("0.00"), order.shipping_amount - shipping_discount)
+        order.discount_amount = (
+            order.discount_amount or Decimal("0.00")
+        ) + total_discount
+        order.shipping_amount = max(
+            Decimal("0.00"), order.shipping_amount - shipping_discount
+        )
         order.total = max(
             Decimal("0.00"),
-            order.subtotal + order.shipping_amount + order.tax_amount - order.discount_amount,
+            order.subtotal
+            + order.shipping_amount
+            + order.tax_amount
+            - order.discount_amount,
         )
         order.updated_by = request_user
         order.save()
 
         logger.info(
             "coupon_applied",
-            extra={"coupon": coupon.code, "order": str(order.pk), "discount": str(total_discount)},
+            extra={
+                "coupon": coupon.code,
+                "order": str(order.pk),
+                "discount": str(total_discount),
+            },
         )
         return total_discount
 
@@ -144,9 +170,17 @@ class CouponService:
     @transaction.atomic
     def update_coupon(coupon: Coupon, payload, request_user) -> Coupon:
         updatable = [
-            "description", "discount_type", "discount_value", "max_discount_amount",
-            "min_order_amount", "usage_limit", "usage_limit_per_customer",
-            "valid_from", "valid_to", "is_active", "customer_group_id",
+            "description",
+            "discount_type",
+            "discount_value",
+            "max_discount_amount",
+            "min_order_amount",
+            "usage_limit",
+            "usage_limit_per_customer",
+            "valid_from",
+            "valid_to",
+            "is_active",
+            "customer_group_id",
         ]
         for field in updatable:
             value = getattr(payload, field, None)

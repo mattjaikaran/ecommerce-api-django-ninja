@@ -83,7 +83,11 @@ def handle_task_failure(sender=None, task_id=None, exception=None, **_):
     max_retries = getattr(sender, "max_retries", None)
     current_retries = getattr(retries, "retries", None) if retries else None
 
-    if max_retries is not None and current_retries is not None and current_retries >= max_retries:
+    if (
+        max_retries is not None
+        and current_retries is not None
+        and current_retries >= max_retries
+    ):
         task_name = getattr(sender, "name", "unknown")
         logger.error(
             "task_dead_lettered",

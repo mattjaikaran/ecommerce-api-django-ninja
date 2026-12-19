@@ -32,8 +32,15 @@ class TestCartServiceUpdateTotals:
     def test_update_totals_with_items(self):
         cart = EmptyCartFactory()
         variant = ProductVariantFactory(price=Decimal("10.00"))
-        CartItemFactory(cart=cart, product_variant=variant, quantity=2, price=Decimal("10.00"))
-        CartItemFactory(cart=cart, product_variant=ProductVariantFactory(price=Decimal("5.00")), quantity=3, price=Decimal("5.00"))
+        CartItemFactory(
+            cart=cart, product_variant=variant, quantity=2, price=Decimal("10.00")
+        )
+        CartItemFactory(
+            cart=cart,
+            product_variant=ProductVariantFactory(price=Decimal("5.00")),
+            quantity=3,
+            price=Decimal("5.00"),
+        )
 
         CartService.update_totals(cart)
 
@@ -48,8 +55,8 @@ class TestCartServiceUpdateTotals:
         CartService.update_totals(cart)
 
         cart.refresh_from_db()
-        assert cart.subtotal == Decimal("0")
-        assert cart.total_price == Decimal("0")
+        assert cart.subtotal == Decimal(0)
+        assert cart.total_price == Decimal(0)
         assert cart.total_quantity == 0
 
     def test_update_totals_single_item(self):
@@ -121,7 +128,9 @@ class TestCartServiceAddItem:
         CustomerFactory(user=user)
         cart = EmptyCartFactory()
         variant = ProductVariantFactory(price=Decimal("10.00"))
-        existing_item = CartItemFactory(cart=cart, product_variant=variant, quantity=2, price=Decimal("10.00"))
+        existing_item = CartItemFactory(
+            cart=cart, product_variant=variant, quantity=2, price=Decimal("10.00")
+        )
         CartService.update_totals(cart)
 
         payload = CartItemCreateSchema(product_variant_id=variant.id, quantity=3)
@@ -196,6 +205,7 @@ class TestCartServiceUpdateItem:
         # CartItemUpdateSchema enforces ge=1, but CartService also validates
         # We test via a manually constructed payload that bypasses schema
         from unittest.mock import MagicMock
+
         bad_payload = MagicMock()
         bad_payload.quantity = 0
 
@@ -262,7 +272,7 @@ class TestCartServiceRemoveItem:
         CartService.remove_item(cart, item)
 
         cart.refresh_from_db()
-        assert cart.subtotal == Decimal("0")
+        assert cart.subtotal == Decimal(0)
         assert cart.total_quantity == 0
         assert cart.items.count() == 0
 
@@ -304,7 +314,9 @@ class TestCartServiceMerge:
         target = EmptyCartFactory()
         source = EmptyCartFactory()
         variant = ProductVariantFactory(price=Decimal("10.00"))
-        CartItemFactory(cart=source, product_variant=variant, quantity=2, price=Decimal("10.00"))
+        CartItemFactory(
+            cart=source, product_variant=variant, quantity=2, price=Decimal("10.00")
+        )
         source_id = source.id
 
         result = CartService.merge(target, source)
@@ -319,8 +331,12 @@ class TestCartServiceMerge:
         variant = ProductVariantFactory(price=Decimal("10.00"))
         target = EmptyCartFactory()
         source = EmptyCartFactory()
-        CartItemFactory(cart=target, product_variant=variant, quantity=3, price=Decimal("10.00"))
-        CartItemFactory(cart=source, product_variant=variant, quantity=2, price=Decimal("10.00"))
+        CartItemFactory(
+            cart=target, product_variant=variant, quantity=3, price=Decimal("10.00")
+        )
+        CartItemFactory(
+            cart=source, product_variant=variant, quantity=2, price=Decimal("10.00")
+        )
 
         CartService.merge(target, source)
 
@@ -332,8 +348,12 @@ class TestCartServiceMerge:
         variant2 = ProductVariantFactory(price=Decimal("20.00"))
         target = EmptyCartFactory()
         source = EmptyCartFactory()
-        CartItemFactory(cart=target, product_variant=variant1, quantity=1, price=Decimal("10.00"))
-        CartItemFactory(cart=source, product_variant=variant2, quantity=1, price=Decimal("20.00"))
+        CartItemFactory(
+            cart=target, product_variant=variant1, quantity=1, price=Decimal("10.00")
+        )
+        CartItemFactory(
+            cart=source, product_variant=variant2, quantity=1, price=Decimal("20.00")
+        )
 
         CartService.merge(target, source)
 
@@ -343,8 +363,15 @@ class TestCartServiceMerge:
         variant = ProductVariantFactory(price=Decimal("10.00"))
         target = EmptyCartFactory()
         source = EmptyCartFactory()
-        CartItemFactory(cart=target, product_variant=variant, quantity=1, price=Decimal("10.00"))
-        CartItemFactory(cart=source, product_variant=ProductVariantFactory(price=Decimal("5.00")), quantity=2, price=Decimal("5.00"))
+        CartItemFactory(
+            cart=target, product_variant=variant, quantity=1, price=Decimal("10.00")
+        )
+        CartItemFactory(
+            cart=source,
+            product_variant=ProductVariantFactory(price=Decimal("5.00")),
+            quantity=2,
+            price=Decimal("5.00"),
+        )
         CartService.update_totals(target)
         CartService.update_totals(source)
 

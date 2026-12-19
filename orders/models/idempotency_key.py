@@ -35,6 +35,7 @@ class IdempotencyKey(models.Model):
     expires_at = models.DateTimeField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
     class Meta:
         verbose_name = "Idempotency Key"
         verbose_name_plural = "Idempotency Keys"
