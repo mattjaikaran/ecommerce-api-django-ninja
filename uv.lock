@@ -1,5 +1,5 @@
 version = 1
-revision = 2
+revision = 5
 requires-python = ">=3.13"
 resolution-markers = [
     "python_full_version >= '3.14'",
@@ -963,6 +963,7 @@ otel = [
 [package.dev-dependencies]
 dev = [
     { name = "locust" },
+    { name = "ruff" },
 ]
 
 [package.metadata]
@@ -1091,7 +1092,10 @@ requires-dist = [
 provides-extras = ["otel", "dev"]
 
 [package.metadata.requires-dev]
-dev = [{ name = "locust", specifier = ">=2.46.3" }]
+dev = [
+    { name = "locust", specifier = ">=2.46.3" },
+    { name = "ruff", specifier = "==0.13.1" },
+]
 
 [[package]]
 name = "email-validator"
