@@ -71,7 +71,7 @@ class TestProductListQueryCount:
             product = ProductFactory(category=category)
             ProductVariantFactory.create_batch(3, product=product)
 
-        with CaptureQueriesContext(connection) as ctx:
+        with CaptureQueriesContext(connection):
             response = self.client.get("/api/products")
 
         assert response.status_code == 200

@@ -1,5 +1,6 @@
 """Tests for CouponController HTTP endpoints."""
 
+import uuid
 from datetime import timedelta
 from decimal import Decimal
 
@@ -21,7 +22,7 @@ def client():
 
 
 @pytest.fixture
-def user(db):
+def user(db):  # noqa: ARG001 - pytest-django `db` fixture requested for DB access side effect
     return UserFactory()
 
 
@@ -54,7 +55,7 @@ class TestCouponListEndpoint:
         assert response.status_code in (401, 403)
 
     def test_list_returns_coupons(self, auth_client):
-        c, user = auth_client
+        c, _user = auth_client
         CouponFactory.create_batch(3)
 
         response = c.get("/api/coupons")
@@ -117,8 +118,6 @@ class TestCouponDetailEndpoint:
         assert data["code"] == coupon.code
 
     def test_get_nonexistent_coupon_returns_404(self, auth_client):
-        import uuid
-
         c, _ = auth_client
 
         response = c.get(f"/api/coupons/{uuid.uuid4()}")
@@ -151,7 +150,7 @@ class TestCouponCreateEndpoint:
         assert response.status_code in (401, 403)
 
     def test_create_coupon_returns_201(self, auth_client):
-        c, user = auth_client
+        c, _user = auth_client
         payload = _valid_coupon_payload()
 
         response = c.post("/api/coupons", data=payload, content_type="application/json")
@@ -196,8 +195,6 @@ class TestCouponUpdateEndpoint:
         assert coupon.is_active is False
 
     def test_update_nonexistent_coupon_returns_404(self, auth_client):
-        import uuid
-
         c, _ = auth_client
 
         response = c.put(
@@ -240,8 +237,6 @@ class TestCouponDeleteEndpoint:
         assert coupon.is_active is False
 
     def test_delete_nonexistent_returns_404(self, auth_client):
-        import uuid
-
         c, _ = auth_client
 
         response = c.delete(f"/api/coupons/{uuid.uuid4()}")

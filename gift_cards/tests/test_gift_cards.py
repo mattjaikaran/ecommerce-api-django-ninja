@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from gift_cards.models.gift_card_transaction import TransactionType
 from gift_cards.services import GiftCardService
+from gift_cards.services.gift_card_service import GiftCardService as GCS
 from gift_cards.tests.factories import GiftCardFactory
 
 
@@ -72,8 +73,6 @@ class TestGiftCardCartApplication:
         )
         cart = MagicMock()
         cart.total_price = Decimal("100.00")
-
-        from gift_cards.services.gift_card_service import GiftCardService as GCS
 
         with pytest.raises(ValueError, match="expired"):
             GCS.apply_to_cart(cart, gc.code)

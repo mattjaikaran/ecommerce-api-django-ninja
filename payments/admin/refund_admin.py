@@ -1,7 +1,7 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 
-from ..models import PaymentRefund
+from payments.models import PaymentRefund
 
 
 @admin.register(PaymentRefund)

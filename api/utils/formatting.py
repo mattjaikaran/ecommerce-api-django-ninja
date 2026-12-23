@@ -1,5 +1,7 @@
 """Text formatting and string manipulation utilities."""
 
+import re
+
 from django.utils.text import slugify
 
 
@@ -90,8 +92,6 @@ def camel_to_snake(name: str) -> str:
     Returns:
         String in snake_case
     """
-    import re
-
     s1 = re.sub("(.)([A-Z][a-z]+)", r"\1_\2", name)
     return re.sub("([a-z0-9])([A-Z])", r"\1_\2", s1).lower()
 
@@ -119,7 +119,7 @@ def format_bytes(bytes_value: int) -> str:
         Human readable byte format (e.g., "1.2 MB")
     """
     for unit in ["B", "KB", "MB", "GB", "TB"]:
-        if bytes_value < 1024.0:
+        if bytes_value < 1024.0:  # noqa: PLR2004 - magic value is domain/spec constant at this call site
             return f"{bytes_value:.1f} {unit}"
         bytes_value /= 1024.0
     return f"{bytes_value:.1f} PB"

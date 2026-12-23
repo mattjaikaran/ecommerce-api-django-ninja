@@ -30,7 +30,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         """Execute the data generation process."""
         quick = options.get("quick", False)
-        full = options.get("full", False) or not quick
+        options.get("full", False) or not quick
         reset = options.get("reset", False)
 
         self.stdout.write(self.style.SUCCESS("🚀 Starting test data generation..."))
@@ -85,10 +85,19 @@ class Command(BaseCommand):
         self.stdout.write("=" * 50)
 
         try:
-            from django.contrib.auth import get_user_model
+            # lazy: products.models has no Category; original lazy import also fails
+            from django.contrib.auth import get_user_model  # noqa: PLC0415
 
-            from core.models import Customer
-            from products.models import Category, Collection, Product, ProductVariant
+            # lazy: products.models has no Category; original lazy import also fails
+            from core.models import Customer  # noqa: PLC0415
+
+            # lazy: products.models has no Category; original lazy import also fails
+            from products.models import (  # noqa: PLC0415
+                Category,
+                Collection,
+                Product,
+                ProductVariant,
+            )
 
             User = get_user_model()
 

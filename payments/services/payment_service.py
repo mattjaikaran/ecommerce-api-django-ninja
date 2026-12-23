@@ -44,7 +44,7 @@ class PaymentService:
             PaymentMethod.objects.filter(customer=customer).update(is_default=False)
 
         card = pm_data.get("card", {})
-        pm = PaymentMethod.objects.create(
+        return PaymentMethod.objects.create(
             customer=customer,
             stripe_payment_method_id=stripe_payment_method_id,
             stripe_customer_id=customer.stripe_customer_id,
@@ -56,7 +56,6 @@ class PaymentService:
             created_by=user,
             updated_by=user,
         )
-        return pm
 
     @staticmethod
     def create_payment_intent(
@@ -77,7 +76,7 @@ class PaymentService:
             metadata={"order_id": str(order.id), "order_number": order.order_number},
         )
 
-        txn = PaymentTransaction.objects.create(
+        return PaymentTransaction.objects.create(
             order=order,
             payment_method=payment_method,
             gateway=PaymentGateway.STRIPE,
@@ -91,7 +90,6 @@ class PaymentService:
             created_by=user,
             updated_by=user,
         )
-        return txn
 
     @staticmethod
     def create_refund(
@@ -118,7 +116,7 @@ class PaymentService:
 
         stripe_refund = client.Refund.create(**kwargs)
 
-        refund = PaymentRefund.objects.create(
+        return PaymentRefund.objects.create(
             transaction=transaction,
             amount=amount,
             currency=transaction.currency,
@@ -130,7 +128,6 @@ class PaymentService:
             created_by=user,
             updated_by=user,
         )
-        return refund
 
     @staticmethod
     def handle_payment_intent_succeeded(event_data: dict) -> None:

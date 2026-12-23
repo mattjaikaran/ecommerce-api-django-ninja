@@ -16,6 +16,7 @@ from django.views.decorators.http import require_POST
 
 from payments.models import StripeWebhookEvent
 from payments.models.choices import WebhookEventStatus
+from payments.tasks import dispatch_stripe_event
 
 logger = logging.getLogger(__name__)
 
@@ -63,8 +64,6 @@ def stripe_webhook(request) -> HttpResponse:
         webhook_log.processed_at = timezone.now()
         webhook_log.save(update_fields=["status", "processed_at"])
         return JsonResponse({"status": "ignored"}, status=200)
-
-    from payments.tasks import dispatch_stripe_event
 
     dispatch_stripe_event.delay(str(webhook_log.id), event["type"], event["data"])
 

@@ -2,6 +2,7 @@
 
 import logging
 
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from ninja.security import django_auth
 from ninja_extra import (
@@ -24,6 +25,7 @@ from api.decorators import (
     search_and_filter,
     update_endpoint,
 )
+from api.exceptions import APIPermissionError
 from orders.models import Order, OrderLineItem
 from orders.schemas import (
     OrderCreateSchema,
@@ -76,8 +78,6 @@ class OrderController:
         if payment_status:
             qs = qs.filter(payment_status=payment_status)
         if search:
-            from django.db.models import Q
-
             qs = qs.filter(
                 Q(order_number__icontains=search)
                 | Q(email__icontains=search)
@@ -132,8 +132,6 @@ class OrderController:
     def update_order(self, request, order_id: str, payload: OrderUpdateSchema):
         order = get_object_or_404(Order, id=order_id)
         if payload.status is not None and not request.user.is_staff:
-            from api.exceptions import APIPermissionError
-
             raise APIPermissionError("Only admins can update order status")
         return 200, OrderService.update_order(order, payload, request.user)
 

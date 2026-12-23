@@ -1,7 +1,7 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 
-from ..models import OrderLineItem
+from orders.models import OrderLineItem
 
 
 @admin.register(OrderLineItem)

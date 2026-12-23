@@ -8,9 +8,8 @@ from ninja_extra import api_controller, http_get, http_post
 from ninja_extra.permissions import IsAuthenticated
 
 from api.decorators import handle_exceptions, log_api_call
-
-from ..models import PriceAction, Product, ProductPriceHistory, ProductVariant
-from ..schemas.price_schema import (
+from products.models import PriceAction, Product, ProductPriceHistory, ProductVariant
+from products.schemas.price_schema import (
     PriceAdjustmentResponseSchema,
     PriceAdjustmentSchema,
     PriceHistorySchema,

@@ -20,8 +20,11 @@ logger = logging.getLogger(__name__)
 )
 def rollup_daily_sales(self) -> None:
     """Aggregate yesterday's orders into a SalesReport row."""
-    from analytics.models import SalesReport, TimePeriod
-    from orders.models import Order, OrderStatus, PaymentStatus
+    # lazy: keep lazy
+    from analytics.models import SalesReport, TimePeriod  # noqa: PLC0415
+
+    # lazy: keep lazy
+    from orders.models import Order, OrderStatus, PaymentStatus  # noqa: PLC0415
 
     try:
         now = timezone.now()
@@ -118,8 +121,11 @@ def rollup_daily_sales(self) -> None:
 )
 def rollup_product_analytics(self) -> None:
     """Aggregate yesterday's per-product sales into ProductAnalytics rows."""
-    from analytics.models import ProductAnalytics, TimePeriod
-    from orders.models import OrderLineItem, PaymentStatus
+    # lazy: keep lazy
+    from analytics.models import ProductAnalytics, TimePeriod  # noqa: PLC0415
+
+    # lazy: keep lazy
+    from orders.models import OrderLineItem, PaymentStatus  # noqa: PLC0415
 
     try:
         now = timezone.now()

@@ -38,7 +38,7 @@ class ReviewController:
     @http_get("/{id}", response={200: ProductReviewSchema})
     @handle_exceptions
     @log_api_call()
-    def get_review(self, request, id: UUID):
+    def get_review(self, request, id: UUID):  # noqa: A002 - argument name fixed by public API/interface
         """Get product review by ID."""
         review = get_object_or_404(
             ProductReview.objects.select_related("product", "user"),
@@ -85,7 +85,7 @@ class ReviewController:
     @handle_exceptions
     @log_api_call()
     @transaction.atomic
-    def update_review(self, request, id: str, payload: ProductReviewUpdateSchema):
+    def update_review(self, request, id: str, payload: ProductReviewUpdateSchema):  # noqa: A002 - argument name fixed by public API/interface
         """Update product review."""
         review = get_object_or_404(ProductReview, id=id)
 
@@ -102,7 +102,7 @@ class ReviewController:
     @http_delete("/{id}", response={204: None})
     @handle_exceptions
     @log_api_call()
-    def delete_review(self, request, id: str):
+    def delete_review(self, request, id: str):  # noqa: A002 - argument name fixed by public API/interface
         """Delete product review."""
         review = get_object_or_404(ProductReview, id=id)
 
@@ -116,7 +116,7 @@ class ReviewController:
     @http_put("/{id}/verify", response={200: ProductReviewSchema})
     @handle_exceptions
     @log_api_call()
-    def verify_review(self, request, id: str):
+    def verify_review(self, request, id: str):  # noqa: A002 - argument name fixed by public API/interface
         """Verify product review (admin only)."""
         if not request.user.is_staff:
             raise PermissionDeniedError("Only administrators can verify reviews")
@@ -130,7 +130,7 @@ class ReviewController:
     @http_put("/{id}/feature", response={200: ProductReviewSchema})
     @handle_exceptions
     @log_api_call()
-    def feature_review(self, request, id: str):
+    def feature_review(self, request, id: str):  # noqa: A002 - argument name fixed by public API/interface
         """Feature/unfeature product review (admin only)."""
         if not request.user.is_staff:
             raise PermissionDeniedError("Only administrators can feature reviews")

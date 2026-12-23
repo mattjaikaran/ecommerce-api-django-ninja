@@ -1,6 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
+from django.shortcuts import get_object_or_404
 from ninja import Schema
 from ninja.pagination import paginate
 from ninja_extra import api_controller, http_get
@@ -35,8 +36,6 @@ class FeatureFlagController:
 
     @http_get("/{name}", response={200: FeatureFlagSchema})
     def get_flag(self, request, name: str):
-        from django.shortcuts import get_object_or_404
-
         flag = get_object_or_404(FeatureFlag, name=name)
         return 200, flag
 

@@ -8,9 +8,8 @@ from ninja_extra import api_controller, http_delete, http_get, http_post, http_p
 from ninja_extra.permissions import IsAuthenticated
 
 from api.decorators import handle_exceptions, log_api_call
-
-from ..models import BundleItem, Product, ProductBundle
-from ..schemas.bundle_schema import (
+from products.models import BundleItem, Product, ProductBundle
+from products.schemas.bundle_schema import (
     BundleCreateSchema,
     BundleItemCreateSchema,
     BundleItemSchema,
@@ -40,7 +39,7 @@ class BundleController:
     @http_get("/{id}", response={200: BundleSchema})
     @handle_exceptions
     @log_api_call()
-    def get_bundle(self, request, id: UUID):
+    def get_bundle(self, request, id: UUID):  # noqa: A002 - argument name fixed by public API/interface
         """Get bundle by ID."""
         bundle = get_object_or_404(
             ProductBundle.objects.prefetch_related("items__product"), id=id

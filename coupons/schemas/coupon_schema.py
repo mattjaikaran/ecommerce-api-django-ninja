@@ -44,7 +44,7 @@ class CouponCreateSchema(Schema):
 
     @validator("discount_value")
     def validate_discount_value(cls, v, values):
-        if values.get("discount_type") == DiscountType.PERCENTAGE and v > 100:
+        if values.get("discount_type") == DiscountType.PERCENTAGE and v > 100:  # noqa: PLR2004 - magic value is domain/spec constant at this call site
             raise ValueError("Percentage discount cannot exceed 100")
         return v
 

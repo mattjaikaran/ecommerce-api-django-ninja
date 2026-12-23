@@ -86,11 +86,12 @@ class FulfillmentController:
 
             # Validate quantity
             if item["quantity"] > order_item.quantity - order_item.fulfilled_quantity:
-                raise BadRequestError(
+                msg = (
                     f"Invalid fulfillment quantity. Requested {item['quantity']} "
                     f"exceeds available {order_item.quantity - order_item.fulfilled_quantity} "
                     f"for item {order_item.id}"
                 )
+                raise BadRequestError(msg)
 
             FulfillmentLineItem.objects.create(
                 fulfillment=fulfillment,

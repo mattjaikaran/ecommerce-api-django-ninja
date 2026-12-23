@@ -43,7 +43,8 @@ class CouponController:
     @log_api_call()
     def create_coupon(self, request, payload: CouponCreateSchema):
         if Coupon.objects.filter(code=payload.code.upper(), is_deleted=False).exists():
-            raise ValidationError(f"Coupon code '{payload.code}' already exists")
+            msg = f"Coupon code '{payload.code}' already exists"
+            raise ValidationError(msg)
         coupon = CouponService.create_coupon(payload, request.user)
         return 201, coupon
 

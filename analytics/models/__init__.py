@@ -5,11 +5,11 @@ from .product_analytics import ProductAnalytics
 from .sales_report import SalesReport
 
 __all__ = [
-    MetricType,
-    ReportType,
-    TimePeriod,
-    SalesReport,
-    PerformanceMetric,
-    ProductAnalytics,
-    CustomerAnalytics,
+    "CustomerAnalytics",
+    "MetricType",
+    "PerformanceMetric",
+    "ProductAnalytics",
+    "ReportType",
+    "SalesReport",
+    "TimePeriod",
 ]

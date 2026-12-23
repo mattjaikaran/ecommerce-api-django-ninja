@@ -1,7 +1,7 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 
-from ..models import StripeWebhookEvent
+from payments.models import StripeWebhookEvent
 
 
 @admin.register(StripeWebhookEvent)
@@ -26,8 +26,8 @@ class StripeWebhookEventAdmin(ModelAdmin):
     )
     ordering = ("-received_at",)
 
-    def has_add_permission(self, request):
+    def has_add_permission(self, request):  # noqa: ARG002 - Django ModelAdmin hook signature
         return False
 
-    def has_change_permission(self, request, obj=None):
+    def has_change_permission(self, request, obj=None):  # noqa: ARG002 - Django ModelAdmin hook signature
         return False

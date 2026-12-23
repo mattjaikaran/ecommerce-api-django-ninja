@@ -4,9 +4,9 @@ from .product_analytics_schema import ProductAnalyticsSchema
 from .sales_report_schema import SalesReportFilterSchema, SalesReportSchema
 
 __all__ = [
-    SalesReportSchema,
-    SalesReportFilterSchema,
-    PerformanceMetricSchema,
-    ProductAnalyticsSchema,
-    CustomerAnalyticsSchema,
+    "CustomerAnalyticsSchema",
+    "PerformanceMetricSchema",
+    "ProductAnalyticsSchema",
+    "SalesReportFilterSchema",
+    "SalesReportSchema",
 ]

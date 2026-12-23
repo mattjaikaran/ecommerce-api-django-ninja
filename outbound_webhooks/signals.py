@@ -1,12 +1,12 @@
 import logging
 
+from outbound_webhooks.models import WebhookDelivery, WebhookEndpoint
+from outbound_webhooks.tasks import deliver_webhook
+
 logger = logging.getLogger(__name__)
 
 
 def fire_webhook_event(event_type: str, payload: dict) -> None:
-    from outbound_webhooks.models import WebhookDelivery, WebhookEndpoint
-    from outbound_webhooks.tasks import deliver_webhook
-
     endpoints = WebhookEndpoint.objects.filter(is_active=True)
     for endpoint in endpoints:
         if event_type not in (endpoint.events or []):

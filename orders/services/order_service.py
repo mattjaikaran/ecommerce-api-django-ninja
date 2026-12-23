@@ -28,6 +28,7 @@ from orders.schemas import (
     OrderLineItemUpdateSchema,
     OrderUpdateSchema,
 )
+from products.models import ProductVariant
 
 logger = logging.getLogger(__name__)
 
@@ -149,8 +150,6 @@ class OrderService:
 
         subtotal = Decimal("0.00")
         for item in payload.items:
-            from products.models import ProductVariant
-
             variant = ProductVariant.objects.get(id=item["product_variant_id"])
             quantity = item["quantity"]
             unit_price = variant.price
@@ -241,7 +240,6 @@ class OrderService:
         order: Order, payload: OrderLineItemCreateSchema, request_user
     ) -> OrderLineItem:
         OrderService.assert_editable(order)
-        from products.models import ProductVariant
 
         variant = ProductVariant.objects.get(id=payload.product_variant_id)
         quantity = payload.quantity

@@ -8,10 +8,9 @@ from ninja_extra import (
 )
 from ninja_extra.permissions import IsAuthenticated
 
+from analytics.models import MetricType, PerformanceMetric
+from analytics.schemas import PerformanceMetricSchema
 from api.decorators import handle_exceptions, log_api_call
-
-from ..models import MetricType, PerformanceMetric
-from ..schemas import PerformanceMetricSchema
 
 logger = logging.getLogger(__name__)
 

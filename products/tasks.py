@@ -19,7 +19,8 @@ logger = logging.getLogger(__name__)
 )
 def send_low_stock_alerts(self) -> None:
     """Find variants below their low_stock_threshold and email staff."""
-    from products.models import ProductVariant
+    # lazy: keep lazy
+    from products.models import ProductVariant  # noqa: PLC0415
 
     try:
         low_stock = list(
@@ -73,7 +74,8 @@ def send_low_stock_alerts(self) -> None:
 )
 def send_out_of_stock_alerts(self) -> None:
     """Find variants that just hit zero inventory and notify staff."""
-    from products.models import ProductVariant
+    # lazy: keep lazy
+    from products.models import ProductVariant  # noqa: PLC0415
 
     try:
         out_of_stock = list(

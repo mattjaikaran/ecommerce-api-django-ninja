@@ -3,6 +3,7 @@
 import logging
 from uuid import UUID
 
+from django.db.models import Count, Sum
 from django.shortcuts import get_object_or_404
 from ninja_extra import api_controller, http_delete, http_get, http_post, http_put
 
@@ -170,8 +171,6 @@ class CustomerController:
     @detail_endpoint(cache_timeout=600)
     def get_customer_stats(self, request):
         """Get customer statistics."""
-        from django.db.models import Count, Sum
-
         stats = Customer.objects.filter(is_active=True).aggregate(
             total_customers=Count("id"),
             customers_with_orders=Count("orders", distinct=True),

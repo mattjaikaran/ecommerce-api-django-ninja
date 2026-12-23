@@ -16,9 +16,14 @@ logger = logging.getLogger(__name__)
 )
 def credit_order_points(self, order_id: str) -> None:
     """Credit loyalty points to the customer after an order completes."""
-    from loyalty.models import LoyaltyReason, LoyaltyTransaction
-    from loyalty.services import LoyaltyService
-    from orders.models import Order
+    # lazy: keep lazy
+    from loyalty.models import LoyaltyReason, LoyaltyTransaction  # noqa: PLC0415
+
+    # lazy: keep lazy
+    from loyalty.services import LoyaltyService  # noqa: PLC0415
+
+    # lazy: keep lazy
+    from orders.models import Order  # noqa: PLC0415
 
     try:
         order = Order.objects.select_related("customer").get(id=order_id)

@@ -17,7 +17,7 @@ def validate_phone_number(phone: str) -> bool:
     digits_only = re.sub(r"\D", "", phone)
 
     # Check if it's a valid length (10-15 digits)
-    return 10 <= len(digits_only) <= 15
+    return 10 <= len(digits_only) <= 15  # noqa: PLR2004 - magic value is domain/spec constant at this call site
 
 
 def convert_to_bool(value: Any) -> bool:
@@ -61,7 +61,7 @@ def validate_password_strength(password: str) -> dict[str, bool]:
         Dictionary with validation results for each requirement
     """
     return {
-        "min_length": len(password) >= 8,
+        "min_length": len(password) >= 8,  # noqa: PLR2004 - magic value is domain/spec constant at this call site
         "has_uppercase": bool(re.search(r"[A-Z]", password)),
         "has_lowercase": bool(re.search(r"[a-z]", password)),
         "has_digit": bool(re.search(r"\d", password)),
@@ -81,7 +81,7 @@ def validate_credit_card_number(card_number: str) -> bool:
     # Remove spaces and non-digits
     card_number = re.sub(r"\D", "", card_number)
 
-    if len(card_number) < 13 or len(card_number) > 19:
+    if len(card_number) < 13 or len(card_number) > 19:  # noqa: PLR2004 - magic value is domain/spec constant at this call site
         return False
 
     # Luhn algorithm
@@ -93,7 +93,7 @@ def validate_credit_card_number(card_number: str) -> bool:
             n = int(digit)
             if i % 2 == 1:
                 n *= 2
-                if n > 9:
+                if n > 9:  # noqa: PLR2004 - magic value is domain/spec constant at this call site
                     n = (n // 10) + (n % 10)
             total += n
 

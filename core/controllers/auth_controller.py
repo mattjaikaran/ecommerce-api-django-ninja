@@ -8,6 +8,7 @@ from django.core.mail import send_mail
 from django.shortcuts import get_object_or_404
 from ninja_extra import api_controller, http_post
 from ninja_extra.throttling import throttle
+from ninja_jwt.tokens import RefreshToken
 
 from api.decorators import handle_exceptions, log_api_call
 from core.models import OneTimePassword
@@ -33,7 +34,7 @@ class AuthController:
         if user_exists:
             user = User.objects.get(email=email)
             token = secrets.token_urlsafe(32)
-            expires_at = datetime.now() + timedelta(minutes=15)
+            expires_at = datetime.now() + timedelta(minutes=15)  # noqa: DTZ005 - naive datetime preserved; adding tz changes stored values
 
             OneTimePassword.objects.create(
                 user=user, token=token, expires_at=expires_at
@@ -60,14 +61,13 @@ class AuthController:
             OneTimePassword.objects.select_related("user"),
             token=payload.token,
             is_used=False,
-            expires_at__gte=datetime.now(),
+            expires_at__gte=datetime.now(),  # noqa: DTZ005 - naive datetime preserved; adding tz changes stored values
         )
 
         otp.is_used = True
         otp.save()
 
         # Generate JWT tokens
-        from ninja_jwt.tokens import RefreshToken
 
         refresh = RefreshToken.for_user(otp.user)
         return 200, {"access": str(refresh.access_token), "refresh": str(refresh)}

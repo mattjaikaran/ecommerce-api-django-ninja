@@ -312,7 +312,7 @@ class TestOrderServiceUpdateOrder:
         order = DraftOrderFactory()
         payload = OrderUpdateSchema(email="new@example.com")
 
-        updated = OrderService.update_order(order, payload, user)
+        OrderService.update_order(order, payload, user)
 
         order.refresh_from_db()
         assert order.email == "new@example.com"

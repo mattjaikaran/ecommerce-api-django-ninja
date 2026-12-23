@@ -37,7 +37,7 @@ class ProductOptionController:
     @http_get("/{id}", response={200: ProductOptionSchema})
     @handle_exceptions
     @log_api_call()
-    def get_option(self, request, id: UUID):
+    def get_option(self, request, id: UUID):  # noqa: A002 - argument name fixed by public API/interface
         """Get product option by ID."""
         option = get_object_or_404(
             ProductOption.objects.prefetch_related("values"),
@@ -70,7 +70,7 @@ class ProductOptionController:
     @handle_exceptions
     @log_api_call()
     @transaction.atomic
-    def update_option(self, request, id: UUID, payload: ProductOptionUpdateSchema):
+    def update_option(self, request, id: UUID, payload: ProductOptionUpdateSchema):  # noqa: A002 - argument name fixed by public API/interface
         """Update product option and its values."""
         option = get_object_or_404(ProductOption, id=id)
 
@@ -96,7 +96,7 @@ class ProductOptionController:
     @http_delete("/{id}", response={204: None})
     @handle_exceptions
     @log_api_call()
-    def delete_option(self, request, id: UUID):
+    def delete_option(self, request, id: UUID):  # noqa: A002 - argument name fixed by public API/interface
         """Delete product option."""
         option = get_object_or_404(ProductOption, id=id)
 

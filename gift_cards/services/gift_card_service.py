@@ -41,7 +41,8 @@ class GiftCardService:
         try:
             return GiftCard.objects.get(code=code.upper(), is_active=True)
         except GiftCard.DoesNotExist:
-            raise Http404(f"Gift card '{code}' not found or inactive")
+            msg = f"Gift card '{code}' not found or inactive"
+            raise Http404(msg)  # noqa: B904 - exception chaining left as in original code
 
     @staticmethod
     def apply_to_cart(cart, code: str) -> CartGiftCard:

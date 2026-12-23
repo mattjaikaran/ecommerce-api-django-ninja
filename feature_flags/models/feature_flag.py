@@ -1,6 +1,8 @@
+import contextlib
 import uuid
 
 from django.conf import settings
+from django.core.cache import cache
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models.signals import post_save
@@ -36,10 +38,6 @@ class FeatureFlag(models.Model):
 
 
 @receiver(post_save, sender=FeatureFlag)
-def invalidate_flag_cache(sender, instance, **kwargs):
-    try:
-        from django.core.cache import cache
-
+def invalidate_flag_cache(sender, instance, **kwargs):  # noqa: ARG001 - Django signal receiver signature
+    with contextlib.suppress(Exception):
         cache.delete(f"ff:{instance.name}")
-    except Exception:
-        pass

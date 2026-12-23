@@ -20,7 +20,8 @@ logger = logging.getLogger(__name__)
 )
 def send_order_confirmation_email(self, order_id: str) -> None:
     """Send order confirmation email after successful payment."""
-    from orders.models import Order
+    # lazy: keep lazy
+    from orders.models import Order  # noqa: PLC0415
 
     try:
         order = (
@@ -64,9 +65,11 @@ def send_order_confirmation_email(self, order_id: str) -> None:
 )
 def cleanup_expired_idempotency_keys(self) -> str:
     """Delete idempotency keys that have expired."""
-    from django.utils import timezone
+    # lazy: keep lazy
+    from django.utils import timezone  # noqa: PLC0415
 
-    from orders.models import IdempotencyKey
+    # lazy: keep lazy
+    from orders.models import IdempotencyKey  # noqa: PLC0415
 
     try:
         count, _ = IdempotencyKey.objects.filter(expires_at__lt=timezone.now()).delete()

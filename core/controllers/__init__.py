@@ -5,9 +5,9 @@ from .feedback_controller import FeedbackController
 from .user_controller import UserController
 
 __all__ = [
-    UserController,
-    AuthController,
-    CustomerController,
-    AddressController,
-    FeedbackController,
+    "AddressController",
+    "AuthController",
+    "CustomerController",
+    "FeedbackController",
+    "UserController",
 ]

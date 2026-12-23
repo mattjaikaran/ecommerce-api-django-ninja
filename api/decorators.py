@@ -50,7 +50,7 @@ def handle_exceptions(
 
     def decorator(func: Callable) -> Callable:
         @functools.wraps(func)
-        def wrapper(self, *args, **kwargs):
+        def wrapper(self, *args, **kwargs):  # noqa: PLR0911 - complexity kept; refactor deferred to avoid behaviour risk
             try:
                 return func(self, *args, **kwargs)
             except BaseAPIException as e:
@@ -61,7 +61,8 @@ def handle_exceptions(
                 return error.status_code, error.to_dict()
             except IntegrityError as e:
                 logger.warning("Integrity error in %s: %s", func.__name__, e)
-                from .exceptions import ConflictError
+                # lazy: hoist failed import check; keep lazy
+                from .exceptions import ConflictError  # noqa: PLC0415
 
                 error = ConflictError("A resource with that value already exists")
                 return error.status_code, error.to_dict()
@@ -71,7 +72,10 @@ def handle_exceptions(
             except DjangoValidationError as e:
                 logger.warning("Django validation error in %s: %s", func.__name__, e)
                 msgs = list(e.messages) if hasattr(e, "messages") else [str(e)]
-                from .exceptions import ValidationError as APIValidationError
+                # lazy: hoist failed import check; keep lazy
+                from .exceptions import (  # noqa: PLC0415 - lazy import; see # lazy: comment above
+                    ValidationError as APIValidationError,
+                )
 
                 api_err = APIValidationError(msgs[0] if msgs else "Validation error")
                 return api_err.status_code, api_err.to_dict()

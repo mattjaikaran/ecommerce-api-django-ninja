@@ -23,7 +23,7 @@ def client():
 
 
 @pytest.fixture
-def user(db):
+def user(db):  # noqa: ARG001 - pytest-django `db` fixture requested for DB access side effect
     return UserFactory()
 
 

@@ -1,3 +1,5 @@
+import uuid
+
 import pytest
 from django.contrib.auth import get_user_model
 from django.test import Client
@@ -101,7 +103,6 @@ class TestUserController:
 
     def test_read_user_detail_not_found(self):
         """Test retrieving non-existent user returns 404."""
-        import uuid
 
         fake_id = uuid.uuid4()
 

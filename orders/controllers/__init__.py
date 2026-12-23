@@ -6,7 +6,7 @@ from .order_note_controller import OrderNoteController
 from .payment_controller import PaymentController
 from .tax_controller import TaxController
 
-all = [
+all = [  # noqa: A001 - name kept; public module/name in use
     DiscountController,
     OrderController,
     OrderNoteController,

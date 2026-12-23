@@ -1,5 +1,6 @@
 """Text processing and data manipulation utilities."""
 
+import re
 from typing import Any
 
 
@@ -102,8 +103,6 @@ def extract_numbers(text: str) -> list[int]:
     Returns:
         List of numbers found in the text
     """
-    import re
-
     return [int(match) for match in re.findall(r"\d+", text)]
 
 

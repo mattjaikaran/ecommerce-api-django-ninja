@@ -11,15 +11,15 @@ from .product_tag_admin import ProductCollectionAdmin, ProductTagAdmin
 from .product_variant_admin import ProductVariantAdmin
 
 __all__ = [
-    ProductAdmin,
-    ProductCategoryAdmin,
-    ProductVariantAdmin,
-    ProductAttributeAdmin,
-    ProductAttributeValueAdmin,
-    ProductAttributeAssignmentAdmin,
-    ProductBundleAdmin,
-    BundleItemAdmin,
-    ProductReviewAdmin,
-    ProductTagAdmin,
-    ProductCollectionAdmin,
+    "BundleItemAdmin",
+    "ProductAdmin",
+    "ProductAttributeAdmin",
+    "ProductAttributeAssignmentAdmin",
+    "ProductAttributeValueAdmin",
+    "ProductBundleAdmin",
+    "ProductCategoryAdmin",
+    "ProductCollectionAdmin",
+    "ProductReviewAdmin",
+    "ProductTagAdmin",
+    "ProductVariantAdmin",
 ]

@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 _CACHE_TTL = 60
 
 
-def is_flag_enabled(name: str, user=None) -> bool:
+def is_flag_enabled(name: str, user=None) -> bool:  # noqa: PLR0911 - complexity kept; refactor deferred to avoid behaviour risk
     cache_key = f"ff:{name}"
     cached = cache.get(cache_key)
 
@@ -40,7 +40,7 @@ def is_flag_enabled(name: str, user=None) -> bool:
         return False
 
     rollout = cached.get("rollout", 100)
-    if rollout == 100:
+    if rollout == 100:  # noqa: PLR2004 - magic value is domain/spec constant at this call site
         return True
 
     if user is not None:

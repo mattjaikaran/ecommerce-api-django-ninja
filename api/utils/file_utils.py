@@ -1,6 +1,7 @@
 """File handling and storage utilities."""
 
 import re
+import time
 from urllib.parse import urljoin
 
 from django.conf import settings
@@ -101,8 +102,6 @@ def generate_unique_filename(filename: str) -> str:
     Returns:
         Unique filename with timestamp
     """
-    import time
-
     name, ext = filename.rsplit(".", 1) if "." in filename else (filename, "")
     timestamp = str(int(time.time()))
     return f"{name}_{timestamp}.{ext}" if ext else f"{name}_{timestamp}"

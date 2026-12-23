@@ -18,7 +18,7 @@ def calculate_discount_amount(
     Raises:
         ValueError: If discount percentage is not between 0 and 100
     """
-    if not 0 <= discount_percentage <= 100:
+    if not 0 <= discount_percentage <= 100:  # noqa: PLR2004 - magic value is domain/spec constant at this call site
         msg = "Discount percentage must be between 0 and 100"
         raise ValueError(msg)
 

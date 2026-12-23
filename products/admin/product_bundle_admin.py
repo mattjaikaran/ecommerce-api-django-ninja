@@ -1,7 +1,7 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 
-from ..models import BundleItem, ProductBundle
+from products.models import BundleItem, ProductBundle
 
 
 @admin.register(ProductBundle)

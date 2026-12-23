@@ -8,12 +8,12 @@ from .review_controller import ReviewController
 from .tag_controller import TagController
 
 __all__ = [
-    AttributeController,
-    BundleController,
-    CategoryController,
-    CollectionController,
-    ProductController,
-    ProductOptionController,
-    ReviewController,
-    TagController,
+    "AttributeController",
+    "BundleController",
+    "CategoryController",
+    "CollectionController",
+    "ProductController",
+    "ProductOptionController",
+    "ReviewController",
+    "TagController",
 ]

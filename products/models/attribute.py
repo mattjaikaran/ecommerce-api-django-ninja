@@ -1,5 +1,9 @@
+import re
+
 from django.core.exceptions import ValidationError
+from django.core.validators import URLValidator, validate_email
 from django.db import models
+from django.db.models import Count
 
 from core.models import AbstractBaseModel
 
@@ -45,31 +49,25 @@ class ProductAttribute(AbstractBaseModel):
         ordering = ["position", "name"]
 
     def get_values(self):
-        """Get all values for this attribute"""
+        """Get all values for this attribute."""
         return self.values.all().order_by("position")
 
     def get_active_values(self):
-        """Get all active values for this attribute"""
+        """Get all active values for this attribute."""
         return self.values.filter(is_active=True).order_by("position")
 
     def get_products(self):
-        """Get all products that have this attribute"""
+        """Get all products that have this attribute."""
         return Product.objects.filter(attributes__attribute=self).distinct()
 
     def get_value_counts(self):
-        """Get counts of how many products use each value"""
-        from django.db.models import Count
-
+        """Get counts of how many products use each value."""
         return self.values.annotate(
             product_count=Count("productattributeassignment__product", distinct=True)
         ).order_by("-product_count")
 
-    def validate_value(self, value):
-        """Validate a value against this attribute's validation rules"""
-        import re
-
-        from django.core.validators import URLValidator, validate_email
-
+    def validate_value(self, value):  # noqa: PLR0912 - complexity kept; refactor deferred to avoid behaviour risk
+        """Validate a value against this attribute's validation rules."""
         if not value:
             if self.is_required:
                 raise ValidationError("This field is required.")
@@ -79,25 +77,25 @@ class ProductAttribute(AbstractBaseModel):
             try:
                 int(value)
                 if self.min_value and int(value) < int(self.min_value):
-                    raise ValidationError(
-                        f"Value must be greater than {self.min_value}."
-                    )
+                    msg = f"Value must be greater than {self.min_value}."
+                    raise ValidationError(msg)
                 if self.max_value and int(value) > int(self.max_value):
-                    raise ValidationError(f"Value must be less than {self.max_value}.")
+                    msg = f"Value must be less than {self.max_value}."
+                    raise ValidationError(msg)
             except ValueError:
-                raise ValidationError("Value must be a number.")
+                raise ValidationError("Value must be a number.")  # noqa: B904 - exception chaining left as in original code
 
         elif self.validation_type == AttributeValidationType.DECIMAL:
             try:
                 float(value)
                 if self.min_value and float(value) < float(self.min_value):
-                    raise ValidationError(
-                        f"Value must be greater than {self.min_value}."
-                    )
+                    msg = f"Value must be greater than {self.min_value}."
+                    raise ValidationError(msg)
                 if self.max_value and float(value) > float(self.max_value):
-                    raise ValidationError(f"Value must be less than {self.max_value}.")
+                    msg = f"Value must be less than {self.max_value}."
+                    raise ValidationError(msg)
             except ValueError:
-                raise ValidationError("Value must be a decimal number.")
+                raise ValidationError("Value must be a decimal number.")  # noqa: B904 - exception chaining left as in original code
 
         elif self.validation_type == AttributeValidationType.EMAIL:
             validate_email(value)
@@ -108,12 +106,10 @@ class ProductAttribute(AbstractBaseModel):
         elif (
             self.validation_type == AttributeValidationType.REGEX
             and self.validation_regex
-        ):
-            if not re.match(self.validation_regex, value):
-                raise ValidationError(
-                    self.validation_message
-                    or "Value does not match the required pattern."
-                )
+        ) and not re.match(self.validation_regex, value):
+            raise ValidationError(
+                self.validation_message or "Value does not match the required pattern."
+            )
 
         return True
 
@@ -143,15 +139,15 @@ class ProductAttributeValue(AbstractBaseModel):
         unique_together = ["attribute", "value"]
 
     def get_products(self):
-        """Get all products that have this attribute value"""
+        """Get all products that have this attribute value."""
         return Product.objects.filter(attributes__value=self).distinct()
 
     def get_display_value(self):
-        """Get the display value, falling back to the actual value if not set"""
+        """Get the display value, falling back to the actual value if not set."""
         return self.display_value or self.value
 
     def get_swatch_data(self):
-        """Get swatch data based on the attribute display type"""
+        """Get swatch data based on the attribute display type."""
         if self.attribute.display_type == AttributeDisplayType.COLOR:
             return {"type": "color", "value": self.color_code}
         if self.attribute.display_type == AttributeDisplayType.IMAGE:
@@ -159,7 +155,7 @@ class ProductAttributeValue(AbstractBaseModel):
         return None
 
     def validate(self):
-        """Validate this value against the attribute's validation rules"""
+        """Validate this value against the attribute's validation rules."""
         return self.attribute.validate_value(self.value)
 
     def save(self, *args, **kwargs):
@@ -214,19 +210,19 @@ class ProductAttributeAssignment(AbstractBaseModel):
         unique_together = ["product", "attribute"]
 
     def get_adjusted_price(self, base_price):
-        """Calculate the adjusted price based on this attribute value"""
+        """Calculate the adjusted price based on this attribute value."""
         if self.price_adjustment is None:
             return base_price
         return base_price + self.price_adjustment
 
     def get_adjusted_weight(self, base_weight):
-        """Calculate the adjusted weight based on this attribute value"""
+        """Calculate the adjusted weight based on this attribute value."""
         if self.weight_adjustment is None or base_weight is None:
             return base_weight
         return base_weight + self.weight_adjustment
 
     def validate(self):
-        """Validate this assignment"""
+        """Validate this assignment."""
         # Validate that the value belongs to the attribute
         if self.value.attribute_id != self.attribute_id:
             raise ValidationError("Value does not belong to the specified attribute.")

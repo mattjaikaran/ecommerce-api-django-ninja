@@ -4,6 +4,7 @@ import logging
 from uuid import UUID
 
 from django.db import transaction
+from django.db.models import Avg, Count, Sum
 from django.shortcuts import get_object_or_404
 from ninja_extra import api_controller, http_delete, http_get, http_post, http_put
 
@@ -226,8 +227,6 @@ class CartItemController:
     @detail_endpoint(cache_timeout=300)
     def get_cart_item_stats(self, request):
         """Get cart item statistics."""
-        from django.db.models import Avg, Count, Sum
-
         stats = CartItem.objects.aggregate(
             total_items=Count("id"),
             average_quantity=Avg("quantity"),

@@ -2,6 +2,10 @@ from datetime import datetime
 
 from ninja import Schema
 
+from core.schemas.user_schema import (
+    UserSchema,  # noqa: TC001 - Pydantic resolves 'UserSchema' forward ref at runtime
+)
+
 
 class AddressSchema(Schema):
     id: int

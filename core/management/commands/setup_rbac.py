@@ -34,7 +34,8 @@ class Command(BaseCommand):
                 self._setup_roles(options)
                 self.stdout.write(self.style.SUCCESS("Successfully setup RBAC system"))
         except Exception as e:
-            raise CommandError(f"Failed to setup RBAC system: {e!s}")
+            msg = f"Failed to setup RBAC system: {e!s}"
+            raise CommandError(msg)  # noqa: B904 - exception chaining left as in original code
 
     def _setup_permissions(self):
         """Ensure all required permissions exist."""
@@ -63,7 +64,7 @@ class Command(BaseCommand):
         for app_label, codename, name in custom_permissions:
             try:
                 content_type = ContentType.objects.get(app_label=app_label)
-                permission, created = Permission.objects.get_or_create(
+                _permission, created = Permission.objects.get_or_create(
                     codename=codename,
                     content_type=content_type,
                     defaults={"name": name},
@@ -211,8 +212,8 @@ class Command(BaseCommand):
                 + ["orders.view_order", "core.view_customer"]
             ),
             PredefinedRoles.SUPPORT: (
-                PermissionGroups.CUSTOMER_SUPPORT
-                + [
+                [
+                    *PermissionGroups.CUSTOMER_SUPPORT,
                     "orders.view_order",
                     "orders.change_order_status",
                     "core.view_customer",

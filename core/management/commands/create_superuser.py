@@ -30,7 +30,7 @@ class Command(BaseCommand):
 
         try:
             # Create the superuser
-            superuser = User.objects.create_superuser(
+            User.objects.create_superuser(
                 email=email,
                 username=username,
                 password=password,

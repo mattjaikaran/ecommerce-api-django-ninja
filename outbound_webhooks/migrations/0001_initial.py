@@ -31,7 +31,7 @@ class Migration(migrations.Migration):
                 (
                     "secret",
                     models.CharField(
-                        default=outbound_webhooks.models.webhook_endpoint._default_secret,
+                        default=outbound_webhooks.models.webhook_endpoint._default_secret,  # noqa: SLF001 - private member access required by framework/internal API
                         max_length=64,
                     ),
                 ),

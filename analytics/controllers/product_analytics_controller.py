@@ -7,10 +7,9 @@ from ninja_extra import (
 )
 from ninja_extra.permissions import IsAuthenticated
 
+from analytics.models import ProductAnalytics
+from analytics.schemas import ProductAnalyticsSchema
 from api.decorators import handle_exceptions, log_api_call
-
-from ..models import ProductAnalytics
-from ..schemas import ProductAnalyticsSchema
 
 logger = logging.getLogger(__name__)
 

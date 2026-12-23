@@ -45,7 +45,7 @@ class Command(BaseCommand):
         force = options["force"]
 
         # Confirm dangerous operations
-        if operation in ["clear"] and not force:
+        if operation in ["clear"] and not force:  # noqa: SIM102 - nested condition kept for readability and short-circuit order
             if not self.confirm_operation(operation):
                 self.stdout.write(self.style.WARNING("Operation cancelled"))
                 return
@@ -72,7 +72,7 @@ class Command(BaseCommand):
 
         except Exception as e:
             self.stdout.write(self.style.ERROR(f"Error during operation: {e!s}"))
-            logger.error(f"Cache operation error: {e!s}", exc_info=True)
+            logger.exception("Cache operation error: %s", e)  # noqa: TRY401 - exception text kept in message to preserve log output
 
     def warm_cache(self, models: list[str], chunk_size: int, timeout: int) -> None:
         """Warm cache for specified models."""
@@ -94,8 +94,8 @@ class Command(BaseCommand):
             # Warm all models
             for app_config in apps.get_app_configs():
                 for model in app_config.get_models():
-                    if not model._meta.abstract:
-                        self.stdout.write(f"Warming cache for {model._meta.label}...")
+                    if not model._meta.abstract:  # noqa: SLF001 - private member access required by framework/internal API
+                        self.stdout.write(f"Warming cache for {model._meta.label}...")  # noqa: SLF001 - private member access required by framework/internal API
                         warmer.warm_model(model, chunk_size, timeout)
 
     def clear_cache(self, models: list[str]) -> None:
@@ -106,7 +106,7 @@ class Command(BaseCommand):
                 try:
                     app_label, model_name = model_path.split(".")
                     model = apps.get_model(app_label, model_name)
-                    namespace = model._meta.model_name
+                    namespace = model._meta.model_name  # noqa: SLF001 - private member access required by framework/internal API
                     versioned_cache = VersionedCache(namespace)
                     versioned_cache.invalidate_all()
                     self.stdout.write(
@@ -169,7 +169,7 @@ class Command(BaseCommand):
                 try:
                     app_label, model_name = model_path.split(".")
                     model = apps.get_model(app_label, model_name)
-                    namespace = model._meta.model_name
+                    namespace = model._meta.model_name  # noqa: SLF001 - private member access required by framework/internal API
                     versioned_cache = VersionedCache(namespace)
                     version = versioned_cache.get()
                     self.stdout.write(f"{model_path}: {version}")
@@ -183,11 +183,11 @@ class Command(BaseCommand):
             # Show versions for all models
             for app_config in apps.get_app_configs():
                 for model in app_config.get_models():
-                    if not model._meta.abstract:
-                        namespace = model._meta.model_name
+                    if not model._meta.abstract:  # noqa: SLF001 - private member access required by framework/internal API
+                        namespace = model._meta.model_name  # noqa: SLF001 - private member access required by framework/internal API
                         versioned_cache = VersionedCache(namespace)
                         version = versioned_cache.get()
-                        self.stdout.write(f"{model._meta.label}: {version}")
+                        self.stdout.write(f"{model._meta.label}: {version}")  # noqa: SLF001 - private member access required by framework/internal API
 
     def confirm_operation(self, operation: str) -> bool:
         """Confirm dangerous operations."""

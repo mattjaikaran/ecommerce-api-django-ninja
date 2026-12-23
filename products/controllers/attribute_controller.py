@@ -47,7 +47,7 @@ class AttributeController:
     @http_get("/{id}", response={200: AttributeSchema})
     @handle_exceptions
     @log_api_call()
-    def get_attribute(self, request, id: UUID):
+    def get_attribute(self, request, id: UUID):  # noqa: A002 - argument name fixed by public API/interface
         """Get attribute by ID."""
         attribute = get_object_or_404(ProductAttribute, id=id)
         return 200, attribute

@@ -1,15 +1,31 @@
 def setup_otel():
     try:
-        import os
+        # lazy: optional otel extra; must stay lazy
+        import os  # noqa: PLC0415
 
-        from opentelemetry import trace
-        from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import (
+        # lazy: optional otel extra; must stay lazy
+        from opentelemetry import trace  # noqa: PLC0415
+
+        # lazy: optional otel extra; must stay lazy
+        from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import (  # noqa: PLC0415
             OTLPSpanExporter,
         )
-        from opentelemetry.instrumentation.celery import CeleryInstrumentor
-        from opentelemetry.instrumentation.django import DjangoInstrumentor
-        from opentelemetry.sdk.trace import TracerProvider
-        from opentelemetry.sdk.trace.export import BatchSpanProcessor
+
+        # lazy: optional otel extra; must stay lazy
+        from opentelemetry.instrumentation.celery import (  # noqa: PLC0415 - lazy import; see # lazy: comment above
+            CeleryInstrumentor,
+        )
+
+        # lazy: optional otel extra; must stay lazy
+        from opentelemetry.instrumentation.django import (  # noqa: PLC0415 - lazy import; see # lazy: comment above
+            DjangoInstrumentor,
+        )
+
+        # lazy: optional otel extra; must stay lazy
+        from opentelemetry.sdk.trace import TracerProvider  # noqa: PLC0415
+
+        # lazy: optional otel extra; must stay lazy
+        from opentelemetry.sdk.trace.export import BatchSpanProcessor  # noqa: PLC0415
 
         provider = TracerProvider()
         endpoint = os.environ.get(

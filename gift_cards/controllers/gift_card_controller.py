@@ -8,6 +8,7 @@ from ninja.pagination import paginate
 from ninja_extra import api_controller, http_delete, http_get, http_post
 from ninja_extra.permissions import IsAuthenticated
 
+from cart.models import Cart
 from gift_cards.models import CartGiftCard, GiftCard
 from gift_cards.services import GiftCardService
 
@@ -63,8 +64,6 @@ class GiftCardController:
 
     @http_post("/apply", response={201: dict})
     def apply_to_cart(self, request, payload: ApplyGiftCardSchema):
-        from cart.models import Cart
-
         cart = get_object_or_404(Cart, id=payload.cart_id)
         cart_gift_card = GiftCardService.apply_to_cart(cart, payload.code)
         return 201, {

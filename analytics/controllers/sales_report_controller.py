@@ -11,12 +11,11 @@ from ninja_extra import (
 )
 from ninja_extra.permissions import IsAuthenticated
 
+from analytics.models import ReportType, SalesReport, TimePeriod
+from analytics.schemas import SalesReportSchema
 from api.decorators import handle_exceptions, log_api_call
 from api.exceptions import ValidationError
 from orders.models import Order, OrderStatus, Refund
-
-from ..models import ReportType, SalesReport, TimePeriod
-from ..schemas import SalesReportSchema
 
 logger = logging.getLogger(__name__)
 
@@ -72,12 +71,13 @@ class SalesReportController:
             period_end = period_start + timedelta(weeks=1)
         elif period == TimePeriod.MONTHLY:
             period_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-            if now.month == 12:
+            if now.month == 12:  # noqa: PLR2004 - magic value is domain/spec constant at this call site
                 period_end = period_start.replace(year=now.year + 1, month=1)
             else:
                 period_end = period_start.replace(month=now.month + 1)
         else:
-            raise ValidationError(f"Unsupported period: {period}")
+            msg = f"Unsupported period: {period}"
+            raise ValidationError(msg)
 
         # Aggregate order data
         completed_orders = Order.objects.filter(

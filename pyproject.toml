@@ -268,7 +268,13 @@ ignore = [
 "manage.py" = ["D", "INP001"]
 "*/settings/*" = ["F405", "F403"]
 "*/settings.py" = ["F405", "F403"]
-"*/tasks.py" = ["PLC0415"]  # Django model imports inside tasks avoid circular imports
+# ARG002: framework-required signatures (django-ninja/ninja-extra view `request`,
+# DRF-style permission `view`, BaseCommand `handle(*args, **options)`, factory-boy `_create`)
+"*/controllers/*.py" = ["ARG002"]  # ninja-extra controller methods must accept `request`
+"*/permissions.py" = ["ARG002"]  # has_permission/has_object_permission(request, view) protocol
+"*/rbac_permissions.py" = ["ARG002"]  # has_permission(request, view) protocol
+"*/management/commands/*.py" = ["ARG002"]  # BaseCommand.handle/add_arguments fixed signature
+"*/tests/factories/*.py" = ["ARG002"]  # factory-boy _create/_build kwargs protocol
 
 [tool.ruff.lint.isort]
 known-first-party = ["analytics", "cart", "core", "coupons", "feature_flags", "gift_cards", "orders", "outbound_webhooks", "payments", "products", "subscriptions"]

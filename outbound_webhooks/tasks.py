@@ -17,15 +17,20 @@ logger = logging.getLogger(__name__)
     name="outbound_webhooks.tasks.deliver_webhook",
 )
 def deliver_webhook(self, delivery_id: str) -> None:
-    from outbound_webhooks.models import WebhookDelivery
-    from outbound_webhooks.models.webhook_delivery import DeliveryStatus
+    # lazy: keep lazy
+    from outbound_webhooks.models import WebhookDelivery  # noqa: PLC0415
+
+    # lazy: keep lazy
+    from outbound_webhooks.models.webhook_delivery import (  # noqa: PLC0415 - lazy import; see # lazy: comment above
+        DeliveryStatus,
+    )
 
     try:
         delivery = WebhookDelivery.objects.select_related("endpoint").get(
             id=delivery_id
         )
     except WebhookDelivery.DoesNotExist:
-        logger.error("deliver_webhook: delivery %s not found", delivery_id)
+        logger.exception("deliver_webhook: delivery %s not found", delivery_id)
         return
 
     endpoint = delivery.endpoint
@@ -71,7 +76,7 @@ def deliver_webhook(self, delivery_id: str) -> None:
             logger.warning(
                 "deliver_webhook: non-2xx %s for %s", response.status_code, delivery_id
             )
-            if delivery.attempt_count < 3:
+            if delivery.attempt_count < 3:  # noqa: PLR2004 - magic value is domain/spec constant at this call site
                 raise self.retry(
                     countdown=60 * (2**delivery.attempt_count), max_retries=3
                 )
@@ -84,8 +89,8 @@ def deliver_webhook(self, delivery_id: str) -> None:
         endpoint.failure_count += 1
         endpoint.save(update_fields=["failure_count"])
         logger.exception("deliver_webhook: request error for %s", delivery_id)
-        if delivery.attempt_count < 3:
-            raise self.retry(
+        if delivery.attempt_count < 3:  # noqa: PLR2004 - magic value is domain/spec constant at this call site
+            raise self.retry(  # noqa: B904 - exception chaining left as in original code
                 exc=exc, countdown=60 * (2**delivery.attempt_count), max_retries=3
             )
         delivery.status = DeliveryStatus.FAILED

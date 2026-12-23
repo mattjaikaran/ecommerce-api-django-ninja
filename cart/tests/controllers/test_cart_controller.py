@@ -1,7 +1,10 @@
+import uuid
+
 import pytest
 from django.test import Client
 
 from cart.models import Cart
+from cart.models import CartItem as CartItemModel
 from cart.tests.factories import CartFactory, CartItemFactory
 from core.tests.factories import CustomerFactory, UserFactory
 from products.tests.factories import ProductVariantFactory
@@ -84,7 +87,6 @@ class TestCartController:
 
     def test_read_cart_detail_not_found(self):
         """Test retrieving non-existent cart returns 404."""
-        import uuid
 
         fake_id = uuid.uuid4()
 
@@ -157,7 +159,6 @@ class TestCartController:
         response = self.client.delete(f"/api/carts/{cart.id}/items/{cart_item.id}")
 
         assert response.status_code == 204
-        from cart.models import CartItem as CartItemModel
 
         assert not CartItemModel.objects.filter(id=cart_item.id).exists()
 
@@ -232,7 +233,6 @@ class TestCartControllerPermissions:
 
     def test_user_cannot_add_item_to_other_users_cart(self):
         """Test that users cannot add items to another user's cart."""
-        from products.tests.factories import ProductVariantFactory
 
         other_cart = CartFactory(customer=self.other_customer)
         variant = ProductVariantFactory()

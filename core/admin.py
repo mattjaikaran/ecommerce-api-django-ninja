@@ -13,8 +13,8 @@ from .cache.versioning import VersionedCache
 from .cache.warming import CacheWarmer
 
 __all__ = [
-    UserAdmin,
-    CustomerFeedbackAdmin,
+    "CustomerFeedbackAdmin",
+    "UserAdmin",
 ]
 
 
@@ -51,13 +51,13 @@ class CacheMonitorAdmin(admin.AdminSite, ModelAdmin):
         models = []
         for app_config in apps.get_app_configs():
             for model in app_config.get_models():
-                if not model._meta.abstract:
-                    namespace = model._meta.model_name
+                if not model._meta.abstract:  # noqa: SLF001 - private member access required by framework/internal API
+                    namespace = model._meta.model_name  # noqa: SLF001 - private member access required by framework/internal API
                     versioned_cache = VersionedCache(namespace)
                     version = versioned_cache.get()
                     models.append(
                         {
-                            "name": model._meta.verbose_name.title(),
+                            "name": model._meta.verbose_name.title(),  # noqa: SLF001 - private member access required by framework/internal API
                             "namespace": namespace,
                             "version": version,
                             "count": model.objects.count(),
@@ -92,11 +92,12 @@ class CacheMonitorAdmin(admin.AdminSite, ModelAdmin):
         # Find model by name
         for app_config in apps.get_app_configs():
             for model in app_config.get_models():
-                if model._meta.model_name == model_name:
+                if model._meta.model_name == model_name:  # noqa: SLF001 - private member access required by framework/internal API
                     warmer = CacheWarmer()
                     warmer.warm_model(model)
                     messages.success(
-                        request, f"Cache warmed for {model._meta.verbose_name_plural}"
+                        request,
+                        f"Cache warmed for {model._meta.verbose_name_plural}",  # noqa: SLF001 - private member access required by framework/internal API
                     )
                     return redirect("admin:cache-monitor")
 

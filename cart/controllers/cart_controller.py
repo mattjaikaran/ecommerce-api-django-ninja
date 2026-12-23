@@ -121,7 +121,7 @@ class CartController:
     @create_endpoint(require_auth=False)
     def add_cart_item(self, request, cart_id: UUID, payload: CartItemCreateSchema):
         cart = get_object_or_404(Cart, id=cart_id, is_active=True)
-        if request.user.is_authenticated and not request.user.is_staff:
+        if request.user.is_authenticated and not request.user.is_staff:  # noqa: SIM102 - nested condition kept for readability and short-circuit order
             if cart.customer and cart.customer.user != request.user:
                 raise HttpError(403, "Forbidden")
         item = CartService.add_item(cart, payload, request.user)
@@ -136,7 +136,7 @@ class CartController:
         self, request, cart_id: UUID, item_id: UUID, payload: CartItemUpdateSchema
     ):
         cart = get_object_or_404(Cart, id=cart_id, is_active=True)
-        if request.user.is_authenticated and not request.user.is_staff:
+        if request.user.is_authenticated and not request.user.is_staff:  # noqa: SIM102 - nested condition kept for readability and short-circuit order
             if cart.customer and cart.customer.user != request.user:
                 raise HttpError(403, "Forbidden")
         item = get_object_or_404(CartItem, id=item_id, cart=cart)
@@ -151,7 +151,7 @@ class CartController:
     @delete_endpoint(require_auth=False)
     def remove_cart_item(self, request, cart_id: UUID, item_id: UUID):
         cart = get_object_or_404(Cart, id=cart_id, is_active=True)
-        if request.user.is_authenticated and not request.user.is_staff:
+        if request.user.is_authenticated and not request.user.is_staff:  # noqa: SIM102 - nested condition kept for readability and short-circuit order
             if cart.customer and cart.customer.user != request.user:
                 raise HttpError(403, "Forbidden")
         item = get_object_or_404(CartItem, id=item_id, cart=cart)

@@ -43,7 +43,7 @@ env = environ.Env(
 )
 
 # Read .env file
-environ.Env.read_env(os.path.join(BASE_DIR, ".env"))
+environ.Env.read_env(os.path.join(BASE_DIR, ".env"))  # noqa: PTH118 - os path call kept; Path return type would change callers
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = env("SECRET_KEY")
@@ -220,8 +220,6 @@ STATIC_URL = "static/"
 STATIC_ROOT = "static/"
 
 # Media files
-# MEDIA_URL = "media/"
-# MEDIA_ROOT = BASE_DIR / "media"
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field

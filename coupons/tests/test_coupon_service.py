@@ -7,7 +7,7 @@ import pytest
 from django.utils import timezone
 
 from api.exceptions import ValidationError
-from core.tests.factories import CustomerFactory
+from core.tests.factories import CustomerFactory, CustomerGroupFactory, UserFactory
 from coupons.models import CouponUsage
 from coupons.models.choices import DiscountType
 from coupons.services import CouponService
@@ -20,6 +20,7 @@ from coupons.tests.factories.coupon_factory import (
     InactiveCouponFactory,
     LimitedCouponFactory,
 )
+from orders.tests.factories import OrderFactory
 
 pytestmark = pytest.mark.django_db
 
@@ -35,7 +36,7 @@ class TestGetByCode:
             CouponService.get_by_code("NOPE")
 
     def test_soft_deleted_not_found(self):
-        coupon = CouponFactory(code="GONE", is_deleted=True)
+        CouponFactory(code="GONE", is_deleted=True)
         with pytest.raises(ValidationError):
             CouponService.get_by_code("GONE")
 
@@ -72,8 +73,6 @@ class TestValidate:
             CouponService.validate(coupon, customer, Decimal("30.00"))
 
     def test_customer_group_mismatch_raises(self):
-        from core.tests.factories import CustomerGroupFactory
-
         group = CustomerGroupFactory()
         coupon = CouponFactory(customer_group=group)
         customer = CustomerFactory()
@@ -141,8 +140,6 @@ class TestCalculateShippingDiscount:
 
 class TestCreateCoupon:
     def test_creates_and_uppercases_code(self):
-        from core.tests.factories import UserFactory
-
         user = UserFactory()
 
         class Payload:
@@ -167,8 +164,6 @@ class TestCreateCoupon:
 
 class TestApplyToOrder:
     def _make_order(self, subtotal=Decimal(100), shipping=Decimal(10)):
-        from orders.tests.factories import OrderFactory
-
         return OrderFactory(
             subtotal=subtotal,
             shipping_amount=shipping,

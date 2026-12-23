@@ -32,7 +32,7 @@ class Command(BaseCommand):
             "--clear", action="store_true", help="Delete existing analytics data first"
         )
 
-    def handle(self, *args, **options):
+    def handle(self, *args, **options):  # noqa: PLR0915 - complexity kept; refactor deferred to avoid behaviour risk
         days = options["days"]
         clear = options["clear"]
 
@@ -65,27 +65,27 @@ class Command(BaseCommand):
             SalesReport.objects.get_or_create(
                 period=TimePeriod.DAILY,
                 period_start=period_start,
-                defaults=dict(
-                    report_type=ReportType.SALES,
-                    period_end=period_end,
-                    total_revenue=revenue,
-                    total_orders=orders,
-                    total_items_sold=orders * random.randint(1, 4),
-                    average_order_value=revenue / orders,
-                    total_discounts=Decimal(
+                defaults={
+                    "report_type": ReportType.SALES,
+                    "period_end": period_end,
+                    "total_revenue": revenue,
+                    "total_orders": orders,
+                    "total_items_sold": orders * random.randint(1, 4),
+                    "average_order_value": revenue / orders,
+                    "total_discounts": Decimal(
                         str(round(random.uniform(0, float(revenue) * 0.1), 2))
                     ),
-                    total_refunds=refunds,
-                    total_tax=Decimal(str(round(float(revenue) * 0.08, 2))),
-                    total_shipping=Decimal(
+                    "total_refunds": refunds,
+                    "total_tax": Decimal(str(round(float(revenue) * 0.08, 2))),
+                    "total_shipping": Decimal(
                         str(round(random.uniform(0, orders * 10), 2))
                     ),
-                    net_revenue=revenue - refunds,
-                    new_customers=random.randint(0, 20),
-                    returning_customers=random.randint(0, orders),
-                    created_by=admin,
-                    updated_by=admin,
-                ),
+                    "net_revenue": revenue - refunds,
+                    "new_customers": random.randint(0, 20),
+                    "returning_customers": random.randint(0, orders),
+                    "created_by": admin,
+                    "updated_by": admin,
+                },
             )
             sales_created += 1
         self.stdout.write(f"  Sales reports: {sales_created}")
@@ -97,7 +97,7 @@ class Command(BaseCommand):
             period_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
             period_end = (
                 period_start.replace(month=period_start.month % 12 + 1)
-                if period_start.month < 12
+                if period_start.month < 12  # noqa: PLR2004 - magic value is domain/spec constant at this call site
                 else period_start.replace(year=period_start.year + 1, month=1)
             )
             total_orders = random.randint(1, 15)
@@ -106,16 +106,16 @@ class Command(BaseCommand):
                 customer=customer,
                 period=TimePeriod.MONTHLY,
                 period_start=period_start,
-                defaults=dict(
-                    period_end=period_end,
-                    total_orders=total_orders,
-                    total_spent=total_spent,
-                    average_order_value=total_spent / total_orders,
-                    total_returns=random.randint(0, 2),
-                    lifetime_value=total_spent,
-                    created_by=admin,
-                    updated_by=admin,
-                ),
+                defaults={
+                    "period_end": period_end,
+                    "total_orders": total_orders,
+                    "total_spent": total_spent,
+                    "average_order_value": total_spent / total_orders,
+                    "total_returns": random.randint(0, 2),
+                    "lifetime_value": total_spent,
+                    "created_by": admin,
+                    "updated_by": admin,
+                },
             )
             if created:
                 cust_created += 1
@@ -134,18 +134,18 @@ class Command(BaseCommand):
                 product=product,
                 period=TimePeriod.DAILY,
                 period_start=period_start,
-                defaults=dict(
-                    period_end=period_end,
-                    units_sold=units,
-                    revenue=revenue,
-                    views=views,
-                    conversion_rate=Decimal(str(round(units / views * 100, 2)))
+                defaults={
+                    "period_end": period_end,
+                    "units_sold": units,
+                    "revenue": revenue,
+                    "views": views,
+                    "conversion_rate": Decimal(str(round(units / views * 100, 2)))
                     if views
                     else Decimal("0.00"),
-                    returns=random.randint(0, max(1, units // 10)),
-                    created_by=admin,
-                    updated_by=admin,
-                ),
+                    "returns": random.randint(0, max(1, units // 10)),
+                    "created_by": admin,
+                    "updated_by": admin,
+                },
             )
             if created:
                 prod_created += 1
@@ -165,14 +165,14 @@ class Command(BaseCommand):
                 metric_type=metric_type,
                 period=TimePeriod.DAILY,
                 period_start=period_start,
-                defaults=dict(
-                    period_end=period_end,
-                    value=value,
-                    previous_value=previous,
-                    change_percentage=change,
-                    created_by=admin,
-                    updated_by=admin,
-                ),
+                defaults={
+                    "period_end": period_end,
+                    "value": value,
+                    "previous_value": previous,
+                    "change_percentage": change,
+                    "created_by": admin,
+                    "updated_by": admin,
+                },
             )
             if created:
                 metric_created += 1

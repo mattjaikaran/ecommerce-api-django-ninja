@@ -25,15 +25,15 @@ def cleanup_expired_sessions(self):
         count = expired_sessions.count()
         expired_sessions.delete()
 
-        logger.info(f"Cleaned up {count} expired sessions")
-        return f"Successfully cleaned up {count} expired sessions"
+        logger.info("Cleaned up %s expired sessions", count)
+        return f"Successfully cleaned up {count} expired sessions"  # noqa: TRY300 - return inside try kept to preserve flow
     except Exception as exc:
-        logger.error(f"Error cleaning up sessions: {exc}")
-        raise self.retry(exc=exc, countdown=60, max_retries=3)
+        logger.error("Error cleaning up sessions: %s", exc)  # noqa: TRY400 - keep original log level/format; no traceback
+        raise self.retry(exc=exc, countdown=60, max_retries=3)  # noqa: B904 - exception chaining left as in original code
 
 
 @shared_task(bind=True)
-def send_notification_email(self, recipient_email, subject, message):
+def send_notification_email(self, recipient_email, subject, message):  # noqa: D417 - self is bound by Celery bind=True; not a documented arg
     """Send a notification email asynchronously.
 
     Args:
@@ -50,15 +50,15 @@ def send_notification_email(self, recipient_email, subject, message):
             fail_silently=False,
         )
 
-        logger.info(f"Email sent successfully to {recipient_email}")
-        return f"Email sent to {recipient_email}"
+        logger.info("Email sent successfully to %s", recipient_email)
+        return f"Email sent to {recipient_email}"  # noqa: TRY300 - return inside try kept to preserve flow
     except Exception as exc:
-        logger.error(f"Error sending email to {recipient_email}: {exc}")
-        raise self.retry(exc=exc, countdown=60, max_retries=3)
+        logger.error("Error sending email to %s: %s", recipient_email, exc)  # noqa: TRY400 - keep original log level/format; no traceback
+        raise self.retry(exc=exc, countdown=60, max_retries=3)  # noqa: B904 - exception chaining left as in original code
 
 
 @shared_task(bind=True)
-def generate_report(self, report_type, filters=None):
+def generate_report(self, report_type, filters=None):  # noqa: D417 - self is bound by Celery bind=True; not a documented arg
     """Generate reports asynchronously.
 
     Args:
@@ -69,14 +69,15 @@ def generate_report(self, report_type, filters=None):
         # This is a placeholder for report generation logic
         # You can implement specific report generation based on report_type
 
-        logger.info(f"Generating {report_type} report with filters: {filters}")
+        logger.info("Generating %s report with filters: %s", report_type, filters)
 
         # Simulate report generation
-        import time
+        # lazy: keep lazy
+        import time  # noqa: PLC0415
 
         time.sleep(2)  # Simulate processing time
 
-        return f"{report_type} report generated successfully"
+        return f"{report_type} report generated successfully"  # noqa: TRY300 - return inside try kept to preserve flow
     except Exception as exc:
-        logger.error(f"Error generating {report_type} report: {exc}")
-        raise self.retry(exc=exc, countdown=60, max_retries=3)
+        logger.error("Error generating %s report: %s", report_type, exc)  # noqa: TRY400 - keep original log level/format; no traceback
+        raise self.retry(exc=exc, countdown=60, max_retries=3)  # noqa: B904 - exception chaining left as in original code
