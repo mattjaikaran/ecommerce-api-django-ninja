@@ -12,11 +12,12 @@ logger = logging.getLogger(__name__)
 
 class CachePreloader:
     """Manages preloading of common queries and data patterns.
+
     Usage:
         preloader = CachePreloader()
         preloader.preload_all()
         # Or specific preloads:
-        preloader.preload_products()
+        preloader.preload_products().
     """
 
     def __init__(self):
@@ -34,7 +35,7 @@ class CachePreloader:
                     try:
                         method()
                     except Exception as e:
-                        logger.error(f"Error in {method_name}: {e}")
+                        logger.error("Error in %s: %s", method_name, e)  # noqa: TRY400 - keep original log level/format; no traceback
 
         logger.info("Completed cache preload for all common queries")
 
@@ -67,13 +68,13 @@ class CachePreloader:
             logger.info("Completed product cache preload")
 
         except Exception as e:
-            logger.error(f"Error preloading products: {e}")
+            logger.error("Error preloading products: %s", e)  # noqa: TRY400 - keep original log level/format; no traceback
 
     def preload_categories(self):
         """Preload category hierarchy and stats."""
         try:
             Category = apps.get_model("products", "Category")
-            Product = apps.get_model("products", "Product")
+            apps.get_model("products", "Product")
 
             # Get categories with product counts
             categories = Category.objects.annotate(product_count=Count("products"))
@@ -88,7 +89,7 @@ class CachePreloader:
             logger.info("Completed category cache preload")
 
         except Exception as e:
-            logger.error(f"Error preloading categories: {e}")
+            logger.error("Error preloading categories: %s", e)  # noqa: TRY400 - keep original log level/format; no traceback
 
     def preload_cart_data(self):
         """Preload common cart-related queries."""
@@ -107,7 +108,7 @@ class CachePreloader:
             logger.info("Completed cart cache preload")
 
         except Exception as e:
-            logger.error(f"Error preloading cart data: {e}")
+            logger.error("Error preloading cart data: %s", e)  # noqa: TRY400 - keep original log level/format; no traceback
 
     def preload_user_data(self):
         """Preload common user-related queries."""
@@ -122,7 +123,7 @@ class CachePreloader:
             logger.info("Completed user cache preload")
 
         except Exception as e:
-            logger.error(f"Error preloading user data: {e}")
+            logger.error("Error preloading user data: %s", e)  # noqa: TRY400 - keep original log level/format; no traceback
 
     def _build_category_tree(self, categories) -> list[dict[str, Any]]:
         """Build a hierarchical category tree with stats."""

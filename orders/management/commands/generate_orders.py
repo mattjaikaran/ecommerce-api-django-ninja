@@ -65,7 +65,7 @@ class Command(BaseCommand):
             )
             return
 
-        for i in range(count):
+        for _i in range(count):
             customer = random.choice(customers)
             customer_group = random.choice(customer_groups) if customer_groups else None
 

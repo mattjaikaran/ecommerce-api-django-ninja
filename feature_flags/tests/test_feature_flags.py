@@ -32,7 +32,7 @@ class TestFeatureFlagService:
 
         with patch("feature_flags.services.feature_flag_service.cache") as mock_cache:
             mock_cache.get.return_value = None
-            mock_cache.set = lambda *a, **k: None
+            mock_cache.set = lambda *_a, **_k: None
             result = is_flag_enabled("full_rollout")
         assert result is True
 
@@ -43,7 +43,7 @@ class TestFeatureFlagService:
 
         with patch("feature_flags.services.feature_flag_service.cache") as mock_cache:
             mock_cache.get.return_value = None
-            mock_cache.set = lambda *a, **k: None
+            mock_cache.set = lambda *_a, **_k: None
             result = is_flag_enabled("disabled_flag")
         assert result is False
 
@@ -72,6 +72,6 @@ class TestFeatureFlagService:
 
         with patch("feature_flags.services.feature_flag_service.cache") as mock_cache:
             mock_cache.get.return_value = None
-            mock_cache.set = lambda *a, **k: None
+            mock_cache.set = lambda *_a, **_k: None
             result = is_flag_enabled("zero_rollout", user=None)
         assert result is False

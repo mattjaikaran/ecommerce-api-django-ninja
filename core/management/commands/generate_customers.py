@@ -51,7 +51,7 @@ class Command(BaseCommand):
 
             try:
                 # Create customer
-                customer = Customer.objects.create(
+                Customer.objects.create(
                     user=user,
                     phone=fake.phone_number(),
                     created_by=admin_user,

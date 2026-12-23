@@ -4,8 +4,8 @@ from .product_analytics_controller import ProductAnalyticsController
 from .sales_report_controller import SalesReportController
 
 __all__ = [
-    SalesReportController,
-    PerformanceMetricController,
-    ProductAnalyticsController,
-    CustomerAnalyticsController,
+    "CustomerAnalyticsController",
+    "PerformanceMetricController",
+    "ProductAnalyticsController",
+    "SalesReportController",
 ]

@@ -1,7 +1,7 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 
-from ..models import PaymentMethod
+from payments.models import PaymentMethod
 
 
 @admin.register(PaymentMethod)

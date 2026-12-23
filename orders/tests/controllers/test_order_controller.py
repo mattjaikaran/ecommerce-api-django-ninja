@@ -1,3 +1,5 @@
+import uuid
+
 import pytest
 from django.test import Client
 
@@ -203,7 +205,6 @@ class TestOrderController:
 
     def test_read_order_detail_not_found(self):
         """Test retrieving non-existent order returns 404."""
-        import uuid
 
         fake_id = uuid.uuid4()
 
@@ -416,7 +417,7 @@ class TestOrderControllerPermissions:
 
         # Test regular user cannot update status
         self.client.force_login(self.user)
-        response = self.client.put(
+        self.client.put(
             f"/api/orders/{order.id}",
             data=update_data,
             content_type="application/json",

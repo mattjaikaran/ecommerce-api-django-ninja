@@ -36,7 +36,7 @@ class CategoryController:
     @http_get("/{id}", response={200: CategorySchema})
     @handle_exceptions
     @log_api_call()
-    def get_category(self, request, id: UUID):
+    def get_category(self, request, id: UUID):  # noqa: A002 - argument name fixed by public API/interface
         """Get category by ID."""
         category = get_object_or_404(
             ProductCategory.objects.prefetch_related("children", "products"),
@@ -57,7 +57,7 @@ class CategoryController:
     @handle_exceptions
     @log_api_call()
     @transaction.atomic
-    def update_category(self, request, id: UUID, payload: CategoryUpdateSchema):
+    def update_category(self, request, id: UUID, payload: CategoryUpdateSchema):  # noqa: A002 - argument name fixed by public API/interface
         """Update existing category."""
         category = get_object_or_404(ProductCategory, id=id)
         for attr, value in payload.dict(exclude_unset=True).items():
@@ -68,7 +68,7 @@ class CategoryController:
     @http_delete("/{id}", response={204: None})
     @handle_exceptions
     @log_api_call()
-    def delete_category(self, request, id: UUID):
+    def delete_category(self, request, id: UUID):  # noqa: A002 - argument name fixed by public API/interface
         """Delete category."""
         category = get_object_or_404(ProductCategory, id=id)
         category.delete()

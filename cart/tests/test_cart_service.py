@@ -11,6 +11,7 @@ Covers all service methods:
 """
 
 from decimal import Decimal
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -204,7 +205,6 @@ class TestCartServiceUpdateItem:
         item = CartItemFactory(cart=cart, quantity=2)
         # CartItemUpdateSchema enforces ge=1, but CartService also validates
         # We test via a manually constructed payload that bypasses schema
-        from unittest.mock import MagicMock
 
         bad_payload = MagicMock()
         bad_payload.quantity = 0
@@ -252,7 +252,7 @@ class TestCartServiceRemoveItem:
 
     def test_remove_item_updates_cart_totals(self):
         cart = EmptyCartFactory()
-        item1 = CartItemFactory(cart=cart, quantity=2, price=Decimal("10.00"))
+        CartItemFactory(cart=cart, quantity=2, price=Decimal("10.00"))
         item2 = CartItemFactory(cart=cart, quantity=1, price=Decimal("20.00"))
         CartService.update_totals(cart)
         cart.refresh_from_db()

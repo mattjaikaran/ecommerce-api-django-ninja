@@ -237,7 +237,8 @@ def require_role(*required_roles) -> Callable:
             # Check if user has any of the required roles
             if not any(request.user.has_role(role) for role in required_roles):
                 role_list = ", ".join(required_roles)
-                raise APIPermissionError(f"Required role(s): {role_list}")
+                msg = f"Required role(s): {role_list}"
+                raise APIPermissionError(msg)
 
             return func(*args, **kwargs)
 
@@ -270,7 +271,8 @@ def require_permission(*required_permissions) -> Callable:
                 request.user.has_permission(perm) for perm in required_permissions
             ):
                 perm_list = ", ".join(required_permissions)
-                raise APIPermissionError(f"Required permission(s): {perm_list}")
+                msg = f"Required permission(s): {perm_list}"
+                raise APIPermissionError(msg)
 
             return func(*args, **kwargs)
 

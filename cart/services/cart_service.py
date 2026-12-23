@@ -8,6 +8,7 @@ from django.db import transaction
 from api.exceptions import ValidationError
 from cart.models import Cart, CartItem
 from cart.schemas import CartCreateSchema, CartItemCreateSchema, CartItemUpdateSchema
+from products.models import ProductVariant
 
 logger = logging.getLogger(__name__)
 
@@ -50,8 +51,6 @@ class CartService:
             existing.save()
             cart_item = existing
         else:
-            from products.models import ProductVariant
-
             variant = ProductVariant.objects.get(id=payload.product_variant_id)
             cart_item = CartItem.objects.create(
                 cart=cart,

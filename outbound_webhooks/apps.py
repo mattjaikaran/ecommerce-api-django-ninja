@@ -7,4 +7,5 @@ class OutboundWebhooksConfig(AppConfig):
     verbose_name = "Outbound Webhooks"
 
     def ready(self):
-        import outbound_webhooks.signals  # noqa: F401
+        # lazy: AppRegistryNotReady if hoisted into ready()
+        import outbound_webhooks.signals  # noqa: F401,PLC0415

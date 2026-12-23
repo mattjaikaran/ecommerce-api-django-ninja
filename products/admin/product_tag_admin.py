@@ -1,7 +1,7 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 
-from ..models import ProductCollection, ProductTag
+from products.models import ProductCollection, ProductTag
 
 
 @admin.register(ProductTag)

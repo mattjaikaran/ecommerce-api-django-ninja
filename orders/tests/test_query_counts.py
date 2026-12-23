@@ -10,6 +10,7 @@ from django.test import Client
 from django.test.utils import CaptureQueriesContext
 
 from core.tests.factories import AdminUserFactory, CustomerFactory, UserFactory
+from orders.models import Order as OrderModel
 from orders.tests.factories import OrderFactory, OrderLineItemFactory
 from products.tests.factories import ProductVariantFactory
 
@@ -76,7 +77,6 @@ class TestOrderListQueryCount:
     def test_order_list_with_items_no_n_plus_one(self):
         """Items prefetch must not cause per-order extra queries."""
         # Create orders with different item counts
-        from orders.models import Order as OrderModel
 
         variant1 = ProductVariantFactory()
         variant2 = ProductVariantFactory()

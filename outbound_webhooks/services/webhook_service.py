@@ -3,6 +3,7 @@ import logging
 from django.shortcuts import get_object_or_404
 
 from outbound_webhooks.models import WebhookDelivery, WebhookEndpoint
+from outbound_webhooks.tasks import deliver_webhook
 
 logger = logging.getLogger(__name__)
 
@@ -42,8 +43,6 @@ class WebhookService:
 
     @staticmethod
     def redeliver(delivery_id: str) -> WebhookDelivery:
-        from outbound_webhooks.tasks import deliver_webhook
-
         delivery = get_object_or_404(WebhookDelivery, id=delivery_id)
         deliver_webhook.delay(str(delivery.id))
         logger.info("redeliver: queued delivery %s", delivery_id)

@@ -96,7 +96,7 @@ class ProductListSchema(Schema):
     updated_at: datetime
 
     @validator("thumbnail", pre=True)
-    def get_thumbnail(cls, v, values):
+    def get_thumbnail(cls, _v, values):
         """Get the first image URL as thumbnail."""
         if hasattr(values.get("source"), "images"):
             images = values.get("source").images.all()

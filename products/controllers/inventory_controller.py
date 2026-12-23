@@ -9,9 +9,13 @@ from ninja_extra.permissions import IsAuthenticated
 
 from api.decorators import handle_exceptions, log_api_call
 from api.exceptions import BadRequestError
-
-from ..models import InventoryAction, Product, ProductInventoryHistory, ProductVariant
-from ..schemas import (
+from products.models import (
+    InventoryAction,
+    Product,
+    ProductInventoryHistory,
+    ProductVariant,
+)
+from products.schemas import (
     InventoryAdjustmentResponseSchema,
     InventoryAdjustmentSchema,
     InventoryHistorySchema,

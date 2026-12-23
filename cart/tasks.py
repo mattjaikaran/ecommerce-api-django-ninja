@@ -24,7 +24,8 @@ ABANDONED_CART_HOURS = 2
 )
 def send_abandoned_cart_emails(self) -> None:
     """Email customers who left items in their cart without checking out."""
-    from cart.models import Cart
+    # lazy: keep lazy
+    from cart.models import Cart  # noqa: PLC0415
 
     try:
         cutoff = timezone.now() - timedelta(hours=ABANDONED_CART_HOURS)
@@ -86,7 +87,8 @@ def send_abandoned_cart_emails(self) -> None:
 )
 def cleanup_expired_carts(self) -> None:
     """Delete carts that have passed their expiry date."""
-    from cart.models import Cart
+    # lazy: keep lazy
+    from cart.models import Cart  # noqa: PLC0415
 
     try:
         result = Cart.objects.filter(expires_at__lt=timezone.now()).delete()

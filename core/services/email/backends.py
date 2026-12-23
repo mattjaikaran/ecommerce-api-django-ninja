@@ -56,7 +56,7 @@ class DjangoEmailBackend(BaseEmailBackend):
                 email.attach_alternative(html_content, "text/html")
 
             email.send(fail_silently=False)
-            return True
+            return True  # noqa: TRY300 - return inside try kept to preserve flow
 
         except Exception as e:
             logger.exception("Failed to send email via Django backend")
@@ -87,7 +87,7 @@ class SimpleEmailBackend(BaseEmailBackend):
                 recipient_list=recipient_list,
                 fail_silently=False,
             )
-            return True
+            return True  # noqa: TRY300 - return inside try kept to preserve flow
 
         except Exception as e:
             logger.exception("Failed to send email via simple backend")

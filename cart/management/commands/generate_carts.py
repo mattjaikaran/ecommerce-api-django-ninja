@@ -64,7 +64,7 @@ class Command(BaseCommand):
             )
             return
 
-        for i in range(count):
+        for _i in range(count):
             # Randomly decide if this cart should be abandoned
             is_abandoned = random.random() < abandoned_ratio
             customer = random.choice(customers)

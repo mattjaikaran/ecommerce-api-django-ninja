@@ -92,7 +92,8 @@ class User(AbstractBaseUser, PermissionsMixin):
     # RBAC Methods
     def assign_role(self, role, assigned_by=None, expires_at=None):
         """Assign a role to this user."""
-        from .role import UserRole
+        # lazy: hoist causes circular import (abstract_base); keep lazy
+        from .role import UserRole  # noqa: PLC0415
 
         user_role, _ = UserRole.objects.get_or_create(
             user=self,
@@ -107,13 +108,15 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def remove_role(self, role):
         """Remove a role from this user."""
-        from .role import UserRole
+        # lazy: hoist causes circular import (abstract_base); keep lazy
+        from .role import UserRole  # noqa: PLC0415
 
         UserRole.objects.filter(user=self, role=role).delete()
 
     def has_role(self, role_name):
         """Check if user has a specific role."""
-        from .role import UserRole
+        # lazy: hoist causes circular import (abstract_base); keep lazy
+        from .role import UserRole  # noqa: PLC0415
 
         return UserRole.objects.filter(
             user=self, role__name=role_name, is_active=True
@@ -121,7 +124,8 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def get_roles(self):
         """Get all active roles for this user."""
-        from .role import Role
+        # lazy: hoist causes circular import (abstract_base); keep lazy
+        from .role import Role  # noqa: PLC0415
 
         return Role.objects.filter(
             user_assignments__user=self, user_assignments__is_active=True
@@ -158,7 +162,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         django_perms = set(self.get_all_permissions_from_groups_and_user())
 
         # Get role-based permissions
-        role_perms = set(perm.codename for perm in self.get_role_permissions())
+        role_perms = {perm.codename for perm in self.get_role_permissions()}
 
         return django_perms | role_perms
 

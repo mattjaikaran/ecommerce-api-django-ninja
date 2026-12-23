@@ -95,7 +95,7 @@ class PaymentController:
     @handle_exceptions
     @log_api_call()
     @transaction.atomic
-    def capture_payment(self, request, payment_id: str, amount: float = None):
+    def capture_payment(self, request, payment_id: str, amount: float | None = None):
         """Capture an authorized payment."""
         payment = get_object_or_404(PaymentTransaction, id=payment_id)
         order = payment.order

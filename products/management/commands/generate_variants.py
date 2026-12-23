@@ -103,7 +103,7 @@ class Command(BaseCommand):
                             attempt += 1
                             continue
                         # If it's some other integrity error, raise it
-                        raise e
+                        raise
 
         self.stdout.write(
             self.style.SUCCESS(f"Successfully created {total_variants} variants")

@@ -4,13 +4,13 @@
 import os
 import sys
 
+from django.core.management import execute_from_command_line
+
 
 def main():
     """Run administrative tasks."""
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "api.settings.dev")
     try:
-        from django.core.management import execute_from_command_line
-
         print(">>> E-Commerce API <<<")
         print("API Docs located at http://localhost:8000/api/docs")
     except ImportError as exc:

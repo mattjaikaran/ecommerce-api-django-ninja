@@ -19,6 +19,7 @@ from api.decorators import (
     search_and_filter,
     update_endpoint,
 )
+from api.exceptions import APIPermissionError
 from api.exceptions import AuthenticationError as APIAuthenticationError
 from core.schemas import (
     UserLoginSchema,
@@ -123,8 +124,6 @@ class UserController:
     def get_user(self, request, user_id: UUID):
         """Get a specific user by ID. Users can access their own profile; admins can access any."""
         if not request.user.is_staff and str(request.user.id) != str(user_id):
-            from api.exceptions import APIPermissionError
-
             raise APIPermissionError("Permission denied")
         user = get_object_or_404(User, id=user_id)
         return 200, UserSchema.from_orm(user)

@@ -53,7 +53,8 @@ class DynamicSettings:
     @property
     def feature_flags(self) -> dict[str, bool]:
         """Get feature flags configuration."""
-        from .constants import FEATURES
+        # lazy: hoist failed import check; keep lazy
+        from .constants import FEATURES  # noqa: PLC0415
 
         return FEATURES
 

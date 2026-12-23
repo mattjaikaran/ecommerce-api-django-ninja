@@ -55,7 +55,7 @@ class TestPaymentServiceAttachPaymentMethod:
 
         fake_pm_data = self._fake_pm_data("pm_test_xyz")
 
-        def fake_retrieve(pm_id):
+        def fake_retrieve(_pm_id):
             return fake_pm_data
 
         def fake_attach(pm_id, customer):
@@ -166,7 +166,7 @@ class TestPaymentServiceCreatePaymentIntent:
 
         monkeypatch.setattr(
             "stripe.PaymentIntent.create",
-            lambda **kwargs: fake_intent,
+            lambda **_kwargs: fake_intent,
         )
 
         txn = PaymentService.create_payment_intent(order, pm, user)
@@ -267,7 +267,7 @@ class TestPaymentServiceCreateRefund:
             currency="USD",
         )
 
-        def fake_create(**kwargs):
+        def fake_create(**_kwargs):
             return {"id": "re_via_pi_test"}
 
         captured_kwargs = {}
@@ -322,7 +322,7 @@ class TestPaymentServiceCreateRefund:
 
         monkeypatch.setattr(
             "stripe.Refund.create",
-            lambda **kwargs: {"id": "re_with_notes"},
+            lambda **_kwargs: {"id": "re_with_notes"},
         )
 
         refund = PaymentService.create_refund(

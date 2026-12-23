@@ -4,13 +4,18 @@ This module provides health check endpoints and utilities to monitor
 the status of various services and dependencies.
 """
 
+import platform
+import sys
 import time
 from datetime import UTC, datetime
 from typing import Any
 
+import django
+import stripe
 from celery import current_app
 from django.conf import settings
 from django.core.cache import cache
+from django.core.files.storage import default_storage
 from django.core.mail import get_connection
 from django.db import connection
 from django.db.migrations.loader import MigrationLoader
@@ -102,7 +107,7 @@ class HealthChecker:
                 cursor.execute("SELECT 1")
                 cursor.fetchone()
 
-            return {"status": "healthy", "message": "Database connection successful"}
+            return {"status": "healthy", "message": "Database connection successful"}  # noqa: TRY300 - return inside try kept to preserve flow
         except Exception as e:
             return {
                 "status": "unhealthy",
@@ -139,12 +144,10 @@ class HealthChecker:
             if not getattr(settings, "USE_S3", False):
                 return {"status": "skipped", "message": "S3 not configured"}
 
-            from django.core.files.storage import default_storage
-
             # Try to list files in the bucket
             default_storage.listdir("")
 
-            return {"status": "healthy", "message": "S3 connection successful"}
+            return {"status": "healthy", "message": "S3 connection successful"}  # noqa: TRY300 - return inside try kept to preserve flow
         except Exception as e:
             return {"status": "unhealthy", "message": f"S3 connection failed: {e!s}"}
 
@@ -155,14 +158,12 @@ class HealthChecker:
             if not stripe_key:
                 return {"status": "skipped", "message": "Stripe not configured"}
 
-            import stripe
-
             stripe.api_key = stripe_key
 
             # Make a simple API call to check connectivity
             stripe.Account.retrieve()
 
-            return {"status": "healthy", "message": "Stripe connection successful"}
+            return {"status": "healthy", "message": "Stripe connection successful"}  # noqa: TRY300 - return inside try kept to preserve flow
         except Exception as e:
             return {
                 "status": "unhealthy",
@@ -222,7 +223,7 @@ class HealthChecker:
 # Health check views
 
 
-def health_check_all(request):
+def health_check_all(request):  # noqa: ARG001 - Django/ninja view signature requires `request`
     """Endpoint for checking all services."""
     checker = HealthChecker()
     results = checker.check_all()
@@ -231,7 +232,7 @@ def health_check_all(request):
     return JsonResponse(results, status=status_code)
 
 
-def health_check_simple(request):
+def health_check_simple(request):  # noqa: ARG001 - Django/ninja view signature requires `request`
     """Simple health check endpoint."""
     return JsonResponse(
         {
@@ -242,7 +243,7 @@ def health_check_simple(request):
     )
 
 
-def health_check_service(request, service_name):
+def health_check_service(request, service_name):  # noqa: ARG001 - Django/ninja view signature requires `request`
     """Endpoint for checking a specific service."""
     checker = HealthChecker()
     result = checker.check_service(service_name)
@@ -251,7 +252,7 @@ def health_check_service(request, service_name):
     return JsonResponse({"service": service_name, **result}, status=status_code)
 
 
-def readiness_check(request):
+def readiness_check(request):  # noqa: ARG001 - Django/ninja view signature requires `request`
     """Readiness check for Kubernetes/container orchestration."""
     checker = HealthChecker()
 
@@ -275,7 +276,7 @@ def readiness_check(request):
     )
 
 
-def liveness_check(request):
+def liveness_check(request):  # noqa: ARG001 - Django/ninja view signature requires `request`
     """Liveness check for Kubernetes/container orchestration."""
     # Simple check to see if the application is still running
     return JsonResponse(
@@ -292,11 +293,6 @@ def liveness_check(request):
 
 def get_system_info() -> dict[str, Any]:
     """Get system information."""
-    import platform
-    import sys
-
-    import django
-
     return {
         "python_version": sys.version,
         "django_version": django.get_version(),
@@ -322,7 +318,7 @@ def get_database_info() -> dict[str, Any]:
         return {"error": str(e)}
 
 
-def monitoring_info(request):
+def monitoring_info(request):  # noqa: ARG001 - Django/ninja view signature requires `request`
     """Comprehensive monitoring information."""
     checker = HealthChecker()
 

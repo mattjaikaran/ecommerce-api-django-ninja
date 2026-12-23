@@ -3,7 +3,7 @@ import os
 from django.core.management.commands.startapp import Command as StartAppCommand
 
 
-def smart_pluralize(singular):
+def smart_pluralize(singular):  # noqa: PLR0911 - complexity kept; refactor deferred to avoid behaviour risk
     # Handle specific variations
     specific_variations = {
         "blog": "Blogs",
@@ -77,13 +77,13 @@ class Command(StartAppCommand):
         is_advanced = options.get("advanced", False)
 
         if target is None:
-            target = os.getcwd()
+            target = os.getcwd()  # noqa: PTH109 - os path call kept; Path return type would change callers
 
         # Call the original startapp command
         super().handle(**options)
 
         # Get the actual app directory
-        app_directory = os.path.join(target, app_name)
+        app_directory = os.path.join(target, app_name)  # noqa: PTH118 - os path call kept; Path return type would change callers
 
         # Get the model name
         model_name = get_model_name(app_name)
@@ -111,8 +111,8 @@ class Command(StartAppCommand):
             self.stdout.write(f"  - {file}")
 
     def create_file(self, path, content):
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w") as f:
+        os.makedirs(os.path.dirname(path), exist_ok=True)  # noqa: PTH120,PTH103 - os path call kept; Path return type would change callers
+        with open(path, "w") as f:  # noqa: PTH123 - open() kept; Path.open differs in encoding handling
             f.write(content)
         return [path]
 
@@ -143,23 +143,23 @@ class Command(StartAppCommand):
         # Create directory structure
         dirs = ["models", "schemas", "controllers", "tests", "admin"]
         for dir_name in dirs:
-            dir_path = os.path.join(app_directory, dir_name)
-            os.makedirs(dir_path, exist_ok=True)
-            init_path = os.path.join(dir_path, "__init__.py")
+            dir_path = os.path.join(app_directory, dir_name)  # noqa: PTH118 - os path call kept; Path return type would change callers
+            os.makedirs(dir_path, exist_ok=True)  # noqa: PTH103 - os path call kept; Path return type would change callers
+            init_path = os.path.join(dir_path, "__init__.py")  # noqa: PTH118 - os path call kept; Path return type would change callers
             created_files.extend(
                 self.create_file(init_path, self.get_init_content(dir_name, model_name))
             )
 
         # Create models
-        model_file = os.path.join(app_directory, "models", f"{model_name.lower()}.py")
+        model_file = os.path.join(app_directory, "models", f"{model_name.lower()}.py")  # noqa: PTH118 - os path call kept; Path return type would change callers
         created_files.extend(self.create_model_file(app_name, model_file, model_name))
 
         # Create schemas
-        schema_file = os.path.join(app_directory, "schemas", f"{model_name.lower()}.py")
+        schema_file = os.path.join(app_directory, "schemas", f"{model_name.lower()}.py")  # noqa: PTH118 - os path call kept; Path return type would change callers
         created_files.extend(self.create_schema_file(app_name, schema_file, model_name))
 
         # Create controller
-        controller_file = os.path.join(
+        controller_file = os.path.join(  # noqa: PTH118 - os path call kept; Path return type would change callers
             app_directory, "controllers", f"{model_name.lower()}_controller.py"
         )
         created_files.extend(
@@ -167,7 +167,7 @@ class Command(StartAppCommand):
         )
 
         # Create admin
-        admin_file = os.path.join(app_directory, "admin", f"{model_name.lower()}.py")
+        admin_file = os.path.join(app_directory, "admin", f"{model_name.lower()}.py")  # noqa: PTH118 - os path call kept; Path return type would change callers
         created_files.extend(self.create_admin_file(app_name, admin_file, model_name))
 
         # Create main admin.py that imports all admin classes
@@ -181,7 +181,7 @@ class Command(StartAppCommand):
         )
 
         # Create tests
-        test_file = os.path.join(
+        test_file = os.path.join(  # noqa: PTH118 - os path call kept; Path return type would change callers
             app_directory, "tests", f"test_{model_name.lower()}.py"
         )
         created_files.extend(self.create_test_file(app_name, test_file, model_name))
@@ -224,7 +224,7 @@ from core.models import AbstractBaseModel
 # class {model_name}(AbstractBaseModel):
 #     \"""
 #     Model representing a {model_name.lower()}.
-    
+
 #     This model includes a UUID primary key and a name field.
 #     Additional fields can be added as needed.
 #     \"""
@@ -368,7 +368,7 @@ from ..models import {model_name}
         return self.create_file(file_path, content)
 
     def update_models_file(self, app_name, app_directory, model_name):
-        models_file_path = os.path.join(app_directory, "models.py")
+        models_file_path = os.path.join(app_directory, "models.py")  # noqa: PTH118 - os path call kept; Path return type would change callers
         content = f"""# {app_name}/models.py
 from django.db import models
 import uuid
@@ -378,7 +378,7 @@ from core.models import AbstractBaseModel
 # class {model_name}(AbstractBaseModel):
 #     \"""
 #     Model representing a {model_name.lower()}.
-    
+
 #     This model includes a UUID primary key and a name field.
 #     Additional fields can be added as needed.
 #     \"""
@@ -397,7 +397,7 @@ from core.models import AbstractBaseModel
         return self.create_file(models_file_path, content)
 
     def update_admin_file(self, app_name, app_directory, model_name):
-        admin_file_path = os.path.join(app_directory, "admin.py")
+        admin_file_path = os.path.join(app_directory, "admin.py")  # noqa: PTH118 - os path call kept; Path return type would change callers
         content = f"""# {app_name}/admin.py
 from django.contrib import admin
 from .admin.{model_name.lower()} import {model_name}Admin
@@ -409,7 +409,7 @@ from .models import {model_name}
         return self.create_file(admin_file_path, content)
 
     def create_api_file(self, app_name, app_directory, model_name):
-        api_file_path = os.path.join(app_directory, "api.py")
+        api_file_path = os.path.join(app_directory, "api.py")  # noqa: PTH118 - os path call kept; Path return type would change callers
         content = f"""# {app_name}/api.py
 from ninja_extra import api_controller, http_get, http_post, http_put, http_delete
 from ninja_extra.permissions import IsAuthenticated
@@ -437,7 +437,7 @@ logger = logging.getLogger(__name__)
         return self.create_file(api_file_path, content)
 
     def create_schemas_file(self, app_name, app_directory, model_name):
-        schemas_file_path = os.path.join(app_directory, "schemas.py")
+        schemas_file_path = os.path.join(app_directory, "schemas.py")  # noqa: PTH118 - os path call kept; Path return type would change callers
         content = f"""# {app_name}/schemas.py
 from datetime import datetime
 from typing import Optional
@@ -465,9 +465,9 @@ from ninja import Schema
         return self.create_file(schemas_file_path, content)
 
     def create_generate_data_command(self, app_name, app_directory, model_name):
-        command_dir = os.path.join(app_directory, "management", "commands")
-        os.makedirs(command_dir, exist_ok=True)
-        command_file_path = os.path.join(command_dir, f"generate_{app_name}_data.py")
+        command_dir = os.path.join(app_directory, "management", "commands")  # noqa: PTH118 - os path call kept; Path return type would change callers
+        os.makedirs(command_dir, exist_ok=True)  # noqa: PTH103 - os path call kept; Path return type would change callers
+        command_file_path = os.path.join(command_dir, f"generate_{app_name}_data.py")  # noqa: PTH118 - os path call kept; Path return type would change callers
         content = f"""# {app_name}/management/commands/generate_{app_name}_data.py
 from django.core.management.base import BaseCommand
 from {app_name}.models import {model_name}
@@ -492,7 +492,7 @@ from django.utils.crypto import get_random_string
         return self.create_file(command_file_path, content)
 
     def create_test_file(self, app_name, app_directory, model_name):
-        test_file_path = os.path.join(app_directory, "tests.py")
+        test_file_path = os.path.join(app_directory, "tests.py")  # noqa: PTH118 - os path call kept; Path return type would change callers
         content = f"""# {app_name}/tests.py
 from django.test import TestCase
 from django.urls import reverse

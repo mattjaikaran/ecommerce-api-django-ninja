@@ -23,7 +23,7 @@ from .user_schema import (
     UserUpdateSchema,
 )
 
-all = [
+all = [  # noqa: A001 - name kept; public module/name in use
     UserSchema,
     UserSignupSchema,
     UserLoginSchema,

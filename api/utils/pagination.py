@@ -5,7 +5,7 @@ from typing import Any
 from django.core.paginator import Paginator
 from django.db.models import QuerySet
 
-from ..config import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE
+from api.config import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE
 
 
 def paginate_queryset(

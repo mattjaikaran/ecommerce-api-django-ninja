@@ -34,7 +34,7 @@ class TagController:
     @http_get("/{id}", response={200: ProductTagSchema})
     @handle_exceptions
     @log_api_call()
-    def get_tag(self, request, id: UUID):
+    def get_tag(self, request, id: UUID):  # noqa: A002 - argument name fixed by public API/interface
         """Get product tag by ID."""
         tag = get_object_or_404(
             ProductTag.objects.prefetch_related("products"),
@@ -55,7 +55,7 @@ class TagController:
     @handle_exceptions
     @log_api_call()
     @transaction.atomic
-    def update_tag(self, request, id: UUID, payload: ProductTagUpdateSchema):
+    def update_tag(self, request, id: UUID, payload: ProductTagUpdateSchema):  # noqa: A002 - argument name fixed by public API/interface
         """Update product tag."""
         tag = get_object_or_404(ProductTag, id=id)
         for attr, value in payload.dict(exclude_unset=True).items():
@@ -66,7 +66,7 @@ class TagController:
     @http_delete("/{id}", response={204: None})
     @handle_exceptions
     @log_api_call()
-    def delete_tag(self, request, id: UUID):
+    def delete_tag(self, request, id: UUID):  # noqa: A002 - argument name fixed by public API/interface
         """Delete product tag."""
         tag = get_object_or_404(ProductTag, id=id)
         tag.delete()
@@ -75,7 +75,7 @@ class TagController:
     @http_post("/{id}/products/{product_id}", response={200: ProductTagSchema})
     @handle_exceptions
     @log_api_call()
-    def add_product(self, request, id: UUID, product_id: UUID):
+    def add_product(self, request, id: UUID, product_id: UUID):  # noqa: A002 - argument name fixed by public API/interface
         """Add product to tag."""
         tag = get_object_or_404(ProductTag, id=id)
         product = get_object_or_404(Product, id=product_id)
@@ -85,7 +85,7 @@ class TagController:
     @http_delete("/{id}/products/{product_id}", response={200: ProductTagSchema})
     @handle_exceptions
     @log_api_call()
-    def remove_product(self, request, id: UUID, product_id: UUID):
+    def remove_product(self, request, id: UUID, product_id: UUID):  # noqa: A002 - argument name fixed by public API/interface
         """Remove product from tag."""
         tag = get_object_or_404(ProductTag, id=id)
         product = get_object_or_404(Product, id=product_id)
@@ -95,7 +95,7 @@ class TagController:
     @http_post("/{id}/products/bulk", response={200: ProductTagSchema})
     @handle_exceptions
     @log_api_call()
-    def bulk_add_products(self, request, id: UUID, product_ids: list[UUID]):
+    def bulk_add_products(self, request, id: UUID, product_ids: list[UUID]):  # noqa: A002 - argument name fixed by public API/interface
         """Add multiple products to tag."""
         tag = get_object_or_404(ProductTag, id=id)
         products = Product.objects.filter(id__in=product_ids)
@@ -105,7 +105,7 @@ class TagController:
     @http_delete("/{id}/products/bulk", response={200: ProductTagSchema})
     @handle_exceptions
     @log_api_call()
-    def bulk_remove_products(self, request, id: UUID, product_ids: list[UUID]):
+    def bulk_remove_products(self, request, id: UUID, product_ids: list[UUID]):  # noqa: A002 - argument name fixed by public API/interface
         """Remove multiple products from tag."""
         tag = get_object_or_404(ProductTag, id=id)
         products = Product.objects.filter(id__in=product_ids)

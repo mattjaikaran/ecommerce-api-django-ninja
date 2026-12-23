@@ -1,5 +1,7 @@
 """Advanced pagination utilities for Django Ninja APIs."""
 
+import base64
+import json
 from typing import Any, Generic, TypeVar
 
 from django.core.paginator import Paginator
@@ -25,7 +27,7 @@ class PaginationMeta(Schema):
     end_index: int = Field(..., description="Index of last item on current page")
 
 
-class PaginatedResponse(Schema, Generic[T]):
+class PaginatedResponse(Schema, Generic[T]):  # noqa: UP046 - Generic kept; PEP 695 syntax untested with Pydantic/ninja
     """Generic paginated response schema."""
 
     items: list[T] = Field(..., description="List of items for current page")
@@ -57,7 +59,7 @@ class CursorPaginationMeta(Schema):
     count: int = Field(..., description="Number of items in current page")
 
 
-class CursorPaginatedResponse(Schema, Generic[T]):
+class CursorPaginatedResponse(Schema, Generic[T]):  # noqa: UP046 - Generic kept; PEP 695 syntax untested with Pydantic/ninja
     """Cursor-based paginated response schema."""
 
     items: list[T] = Field(..., description="List of items")
@@ -124,7 +126,7 @@ class AdvancedPaginator:
         return {"items": list(page.object_list), "meta": meta}
 
     def get_page_with_filters(
-        self, page_number: int = 1, applied_filters: dict[str, Any] = None
+        self, page_number: int = 1, applied_filters: dict[str, Any] | None = None
     ) -> dict[str, Any]:
         """Get paginated data with filter information.
 
@@ -230,23 +232,17 @@ class CursorPaginator:
 
     def _encode_cursor(self, value: Any) -> str:
         """Encode cursor value to string."""
-        import base64
-        import json
-
         cursor_data = {"value": str(value), "field": self.ordering_field}
         cursor_json = json.dumps(cursor_data)
         return base64.b64encode(cursor_json.encode()).decode()
 
     def _decode_cursor(self, cursor: str) -> Any:
         """Decode cursor string to value."""
-        import base64
-        import json
-
         cursor_json = base64.b64decode(cursor.encode()).decode()
         cursor_data = json.loads(cursor_json)
 
         # Convert back to appropriate type
-        field = self.queryset.model._meta.get_field(cursor_data["field"])
+        field = self.queryset.model._meta.get_field(cursor_data["field"])  # noqa: SLF001 - private member access required by framework/internal API
         value = cursor_data["value"]
 
         # Handle different field types
@@ -305,7 +301,7 @@ def cursor_paginate_queryset(
 
 # Pagination decorators for views
 def paginated_response(
-    per_page: int = 20, max_per_page: int = 100, ordering_field: str = "id"
+    per_page: int = 20, max_per_page: int = 100, _ordering_field: str = "id"
 ):
     """Decorator to automatically paginate view responses."""
 
@@ -332,7 +328,7 @@ def paginated_response(
             # Apply pagination if result is a QuerySet
             if isinstance(result, QuerySet):
                 return paginate_queryset(result, page, actual_per_page, max_per_page)
-            if isinstance(result, tuple) and len(result) == 2:
+            if isinstance(result, tuple) and len(result) == 2:  # noqa: PLR2004 - magic value is domain/spec constant at this call site
                 status_code, data = result
                 if isinstance(data, QuerySet):
                     paginated = paginate_queryset(
@@ -378,7 +374,7 @@ def cursor_paginated_response(
                 return cursor_paginate_queryset(
                     result, cursor, actual_limit, ordering_field, max_limit, reverse
                 )
-            if isinstance(result, tuple) and len(result) == 2:
+            if isinstance(result, tuple) and len(result) == 2:  # noqa: PLR2004 - magic value is domain/spec constant at this call site
                 status_code, data = result
                 if isinstance(data, QuerySet):
                     paginated = cursor_paginate_queryset(

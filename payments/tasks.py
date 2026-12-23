@@ -22,7 +22,8 @@ def dispatch_stripe_event(
     self, webhook_log_id: str, event_type: str, event_data: dict
 ) -> None:
     """Route a Stripe webhook event to the appropriate handler."""
-    from payments.services import PaymentService
+    # lazy: keep lazy
+    from payments.services import PaymentService  # noqa: PLC0415
 
     try:
         handlers = {
@@ -41,20 +42,25 @@ def dispatch_stripe_event(
             "customer.subscription.deleted",
         }
         if event_type in subscription_events:
-            from subscriptions.services import SubscriptionService
+            # lazy: keep lazy
+            from subscriptions.services import SubscriptionService  # noqa: PLC0415
 
             sub_data = event_data.get("object", event_data)
             SubscriptionService.sync_from_stripe(sub_data)
 
         invoice_events = {"invoice.payment_succeeded", "invoice.payment_failed"}
         if event_type in invoice_events:
-            from subscriptions.services import SubscriptionService
+            # lazy: keep lazy
+            from subscriptions.services import SubscriptionService  # noqa: PLC0415
 
             invoice = event_data.get("object", event_data)
             stripe_sub_id = invoice.get("subscription")
             if stripe_sub_id:
-                import stripe as stripe_lib
-                from django.conf import settings
+                # lazy: keep lazy
+                import stripe as stripe_lib  # noqa: PLC0415
+
+                # lazy: keep lazy
+                from django.conf import settings  # noqa: PLC0415
 
                 stripe_lib.api_key = settings.STRIPE_SECRET_KEY
                 try:
@@ -76,4 +82,4 @@ def dispatch_stripe_event(
             processed_at=timezone.now(),
         )
         logger.exception("stripe event failed: %s %s", event_type, webhook_log_id)
-        raise self.retry(exc=exc)
+        raise self.retry(exc=exc)  # noqa: B904 - exception chaining left as in original code

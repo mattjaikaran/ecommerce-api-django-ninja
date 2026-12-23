@@ -20,7 +20,8 @@ class CouponService:
         try:
             return Coupon.objects.get(code__iexact=code, is_deleted=False)
         except Coupon.DoesNotExist:
-            raise ValidationError(f"Coupon '{code}' not found")
+            msg = f"Coupon '{code}' not found"
+            raise ValidationError(msg)  # noqa: B904 - exception chaining left as in original code
 
     @staticmethod
     def validate(coupon: Coupon, customer: Customer, order_subtotal: Decimal) -> None:
@@ -39,9 +40,8 @@ class CouponService:
             raise ValidationError("This coupon has reached its usage limit")
 
         if order_subtotal < coupon.min_order_amount:
-            raise ValidationError(
-                f"Minimum order amount of {coupon.min_order_amount} required for this coupon"
-            )
+            msg = f"Minimum order amount of {coupon.min_order_amount} required for this coupon"
+            raise ValidationError(msg)
 
         if (
             coupon.customer_group_id
@@ -51,7 +51,7 @@ class CouponService:
         ):
             raise ValidationError("This coupon is not valid for your customer group")
 
-        if coupon.restricted_customers.exists():
+        if coupon.restricted_customers.exists():  # noqa: SIM102 - nested condition kept for readability and short-circuit order
             if not coupon.restricted_customers.filter(pk=customer.pk).exists():
                 raise ValidationError("This coupon is not valid for your account")
 

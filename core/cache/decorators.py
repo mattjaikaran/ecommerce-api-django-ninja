@@ -10,6 +10,7 @@ from .settings import CACHE_TTL, cache_key_prefix
 
 def cached_view(timeout: int | None = CACHE_TTL, key_prefix: str = "view"):
     """Cache decorator for API views.
+
     Usage:
         @http_get('')
         @cached_view(timeout=300, key_prefix='products')
@@ -53,6 +54,7 @@ def cached_view(timeout: int | None = CACHE_TTL, key_prefix: str = "view"):
 
 def cached_method(timeout: int | None = CACHE_TTL, key_prefix: str = "method"):
     """Cache decorator for class methods.
+
     Usage:
         @cached_method(timeout=300, key_prefix='user')
         def get_user_data(self, user_id):

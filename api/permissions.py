@@ -273,9 +273,11 @@ def check_rate_limit(
     def decorator(func: Callable) -> Callable:
         @wraps(func)
         def wrapper(request: HttpRequest, *args, **kwargs):
-            from django.core.cache import cache
+            # lazy: hoist failed import check; keep lazy
+            from django.core.cache import cache  # noqa: PLC0415
 
-            from .utils import get_client_ip
+            # lazy: hoist failed import check; keep lazy
+            from .utils import get_client_ip  # noqa: PLC0415
 
             # Generate cache key
             if key_func:
@@ -287,7 +289,8 @@ def check_rate_limit(
             # Check current count
             current = cache.get(key, 0)
             if current >= limit:
-                from .exceptions import RateLimitError
+                # lazy: hoist failed import check; keep lazy
+                from .exceptions import RateLimitError  # noqa: PLC0415
 
                 msg = f"Rate limit exceeded: {limit} requests per {window} seconds"
                 raise RateLimitError(msg)

@@ -26,6 +26,7 @@ from payments.schemas import (
     PaymentRefundSchema,
     PaymentTransactionSchema,
 )
+from payments.services import PaymentService
 
 logger = logging.getLogger(__name__)
 
@@ -66,8 +67,6 @@ class PaymentController:
     )
     @create_endpoint()
     def create_payment_method(self, request, payload: PaymentMethodCreateSchema):
-        from payments.services import PaymentService
-
         pm = PaymentService.attach_payment_method(
             request.user, payload.stripe_payment_method_id, payload.is_default
         )
@@ -144,8 +143,6 @@ class PaymentController:
     def create_refund(
         self, request, transaction_id: UUID, payload: PaymentRefundCreateSchema
     ):
-        from payments.services import PaymentService
-
         txn = get_object_or_404(PaymentTransaction, id=transaction_id)
         refund = PaymentService.create_refund(
             txn, payload.amount, payload.reason, payload.notes, request.user

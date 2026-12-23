@@ -36,7 +36,7 @@ class Command(BaseCommand):
             )
             return
 
-        for i in range(count):
+        for _i in range(count):
             name = fake.unique.catch_phrase()
             category = random.choice(categories)
             price = Decimal(str(round(random.uniform(9.99, 999.99), 2)))

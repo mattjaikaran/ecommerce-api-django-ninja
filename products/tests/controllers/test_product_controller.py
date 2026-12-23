@@ -1,3 +1,5 @@
+import uuid
+
 import pytest
 from django.test import Client
 
@@ -109,7 +111,6 @@ class TestProductController:
 
     def test_read_product_detail_not_found(self):
         """Test retrieving non-existent product returns 404."""
-        import uuid
 
         fake_id = uuid.uuid4()
 

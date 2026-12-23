@@ -1,7 +1,11 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 
-from ..models import ProductAttribute, ProductAttributeAssignment, ProductAttributeValue
+from products.models import (
+    ProductAttribute,
+    ProductAttributeAssignment,
+    ProductAttributeValue,
+)
 
 
 @admin.register(ProductAttribute)

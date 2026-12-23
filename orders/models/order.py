@@ -6,6 +6,7 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 
 from core.models import AbstractBaseModel, Address, Customer, CustomerGroup
+from outbound_webhooks.signals import fire_webhook_event
 
 from .choices import OrderStatus, PaymentMethod, PaymentStatus, ShippingMethod
 
@@ -89,10 +90,8 @@ class Order(AbstractBaseModel):
 
 
 @receiver(post_save, sender=Order)
-def order_post_save(sender, instance, created, **kwargs):
+def order_post_save(sender, instance, created, **kwargs):  # noqa: ARG001 - Django signal receiver signature
     try:
-        from outbound_webhooks.signals import fire_webhook_event
-
         payload = {
             "id": str(instance.id),
             "status": instance.status,

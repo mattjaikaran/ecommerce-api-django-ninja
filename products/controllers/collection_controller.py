@@ -36,7 +36,7 @@ class CollectionController:
     @http_get("/{id}", response={200: CollectionSchema})
     @handle_exceptions
     @log_api_call()
-    def get_collection(self, request, id: UUID):
+    def get_collection(self, request, id: UUID):  # noqa: A002 - argument name fixed by public API/interface
         """Get collection by ID."""
         collection = get_object_or_404(
             ProductCollection.objects.prefetch_related("products"), id=id
@@ -56,7 +56,7 @@ class CollectionController:
     @handle_exceptions
     @log_api_call()
     @transaction.atomic
-    def update_collection(self, request, id: UUID, payload: CollectionUpdateSchema):
+    def update_collection(self, request, id: UUID, payload: CollectionUpdateSchema):  # noqa: A002 - argument name fixed by public API/interface
         """Update existing collection."""
         collection = get_object_or_404(ProductCollection, id=id)
         for attr, value in payload.dict(exclude_unset=True).items():
@@ -67,7 +67,7 @@ class CollectionController:
     @http_delete("/{id}", response={204: None})
     @handle_exceptions
     @log_api_call()
-    def delete_collection(self, request, id: UUID):
+    def delete_collection(self, request, id: UUID):  # noqa: A002 - argument name fixed by public API/interface
         """Delete collection."""
         collection = get_object_or_404(ProductCollection, id=id)
         collection.delete()
@@ -76,7 +76,7 @@ class CollectionController:
     @http_post("/{id}/products/{product_id}", response={200: CollectionSchema})
     @handle_exceptions
     @log_api_call()
-    def add_product(self, request, id: UUID, product_id: UUID):
+    def add_product(self, request, id: UUID, product_id: UUID):  # noqa: A002 - argument name fixed by public API/interface
         """Add product to collection."""
         collection = get_object_or_404(ProductCollection, id=id)
         product = get_object_or_404(Product, id=product_id)
@@ -86,7 +86,7 @@ class CollectionController:
     @http_delete("/{id}/products/{product_id}", response={200: CollectionSchema})
     @handle_exceptions
     @log_api_call()
-    def remove_product(self, request, id: UUID, product_id: UUID):
+    def remove_product(self, request, id: UUID, product_id: UUID):  # noqa: A002 - argument name fixed by public API/interface
         """Remove product from collection."""
         collection = get_object_or_404(ProductCollection, id=id)
         product = get_object_or_404(Product, id=product_id)
@@ -96,7 +96,7 @@ class CollectionController:
     @http_post("/{id}/products/bulk", response={200: CollectionSchema})
     @handle_exceptions
     @log_api_call()
-    def bulk_add_products(self, request, id: UUID, product_ids: list[UUID]):
+    def bulk_add_products(self, request, id: UUID, product_ids: list[UUID]):  # noqa: A002 - argument name fixed by public API/interface
         """Add multiple products to collection."""
         collection = get_object_or_404(ProductCollection, id=id)
         products = Product.objects.filter(id__in=product_ids)
@@ -106,7 +106,7 @@ class CollectionController:
     @http_delete("/{id}/products/bulk", response={200: CollectionSchema})
     @handle_exceptions
     @log_api_call()
-    def bulk_remove_products(self, request, id: UUID, product_ids: list[UUID]):
+    def bulk_remove_products(self, request, id: UUID, product_ids: list[UUID]):  # noqa: A002 - argument name fixed by public API/interface
         """Remove multiple products from collection."""
         collection = get_object_or_404(ProductCollection, id=id)
         products = Product.objects.filter(id__in=product_ids)

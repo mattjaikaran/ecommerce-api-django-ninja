@@ -49,7 +49,7 @@ class Command(BaseCommand):
             help="Number of product tags to create",
         )
 
-    def handle(self, *args, **options):
+    def handle(self, *args, **options):  # noqa: PLR0912 - complexity kept; refactor deferred to avoid behaviour risk
         options_count = options["options_count"]
         attributes_count = options["attributes_count"]
         bundles_count = options["bundles_count"]

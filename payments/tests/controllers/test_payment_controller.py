@@ -1,11 +1,18 @@
 """Tests for PaymentController endpoints."""
 
 import json
+import uuid
+from unittest.mock import MagicMock
 
 import pytest
+import stripe
 from django.test import Client
+from ninja_jwt.tokens import RefreshToken as NinjaRefreshToken
 
+import payments.tasks as tasks_module
 from core.tests.factories import UserFactory
+from payments.models import StripeWebhookEvent
+from payments.models.choices import WebhookEventStatus
 from payments.tests.factories import (
     PaymentMethodFactory,
 )
@@ -19,14 +26,12 @@ def client():
 
 
 @pytest.fixture
-def user(db):
+def user(db):  # noqa: ARG001 - pytest-django `db` fixture requested for DB access side effect
     return UserFactory()
 
 
 @pytest.fixture
 def auth_client(client, user):
-    from ninja_jwt.tokens import RefreshToken as NinjaRefreshToken
-
     try:
         token = NinjaRefreshToken.for_user(user)
         client.defaults["HTTP_AUTHORIZATION"] = f"Bearer {token.access_token}"
@@ -59,8 +64,6 @@ class TestPaymentTransactionEndpoints:
         assert response.status_code in (401, 403)
 
     def test_transaction_detail_not_found(self, client):
-        import uuid
-
         response = client.get(f"/api/payments/transactions/{uuid.uuid4()}")
         assert response.status_code in (401, 403, 404)
 
@@ -89,10 +92,6 @@ class TestStripeWebhook:
 
     def test_webhook_idempotency(self, db, client, settings, monkeypatch):
         """Second delivery of the same event returns 200 without reprocessing."""
-        import stripe
-
-        from payments.models import StripeWebhookEvent
-        from payments.models.choices import WebhookEventStatus
 
         settings.STRIPE_WEBHOOK_SECRET = "whsec_test"
         fake_event = {
@@ -109,7 +108,7 @@ class TestStripeWebhook:
             payload=fake_event,
         )
 
-        def mock_construct(payload, sig, secret):
+        def mock_construct(_payload, _sig, _secret):
             return fake_event
 
         monkeypatch.setattr(stripe.Webhook, "construct_event", mock_construct)
@@ -129,7 +128,6 @@ class TestStripeWebhook:
         self, db, client, settings, monkeypatch
     ):
         """Valid webhook with correct signature is accepted and queued."""
-        import stripe
 
         settings.STRIPE_WEBHOOK_SECRET = "whsec_test"
         fake_event = {
@@ -139,13 +137,10 @@ class TestStripeWebhook:
         }
 
         monkeypatch.setattr(
-            stripe.Webhook, "construct_event", lambda *a, **kw: fake_event
+            stripe.Webhook, "construct_event", lambda *_a, **_kw: fake_event
         )
 
         # Patch Celery task so it doesn't actually run
-        from unittest.mock import MagicMock
-
-        import payments.tasks as tasks_module
 
         mock_task = MagicMock()
         mock_task.delay = MagicMock()
@@ -164,8 +159,6 @@ class TestStripeWebhook:
         mock_task.delay.assert_called_once()
 
     def test_webhook_unknown_event_ignored(self, db, client, settings, monkeypatch):
-        import stripe
-
         settings.STRIPE_WEBHOOK_SECRET = "whsec_test"
         fake_event = {
             "id": "evt_unknown_type",
@@ -174,7 +167,7 @@ class TestStripeWebhook:
         }
 
         monkeypatch.setattr(
-            stripe.Webhook, "construct_event", lambda *a, **kw: fake_event
+            stripe.Webhook, "construct_event", lambda *_a, **_kw: fake_event
         )
 
         payload = json.dumps(fake_event).encode()

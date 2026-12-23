@@ -8,10 +8,11 @@ from django.core.cache import cache
 
 class CacheVersion:
     """Manages cache versioning to handle cache invalidation.
+
     Usage:
         version = CacheVersion('products')
         version.increment()  # Invalidates all product cache
-        version.get()  # Get current version
+        version.get()  # Get current version.
     """
 
     def __init__(self, namespace: str):
@@ -40,10 +41,11 @@ class CacheVersion:
 
 class VersionedCache:
     """Cache wrapper that includes versioning.
+
     Usage:
         cache = VersionedCache('products')
         cache.set('item:1', item_data)
-        item = cache.get('item:1')
+        item = cache.get('item:1').
     """
 
     def __init__(self, namespace: str):

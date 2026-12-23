@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models import Count
 
 from core.models import AbstractBaseModel
 
@@ -43,31 +44,29 @@ class ProductAttributeGroup(AbstractBaseModel):
         ordering = ["position", "name"]
 
     def get_active_attributes(self):
-        """Get all active attributes in this group"""
+        """Get all active attributes in this group."""
         return self.attributes.filter(is_active=True).order_by("position", "name")
 
     def get_visible_attributes(self):
-        """Get all visible attributes in this group"""
+        """Get all visible attributes in this group."""
         return self.attributes.filter(is_active=True, is_visible=True).order_by(
             "position", "name"
         )
 
     def get_filterable_attributes(self):
-        """Get all filterable attributes in this group"""
+        """Get all filterable attributes in this group."""
         return self.attributes.filter(is_active=True, is_filterable=True).order_by(
             "position", "name"
         )
 
     def get_products_with_attributes(self):
-        """Get all products that have attributes from this group"""
+        """Get all products that have attributes from this group."""
         return self.products.filter(
             attributes__attribute__in=self.attributes.all()
         ).distinct()
 
     def get_attribute_value_counts(self):
-        """Get counts of how many products use each attribute value"""
-        from django.db.models import Count
-
+        """Get counts of how many products use each attribute value."""
         return (
             ProductAttributeAssignment.objects.filter(
                 product__in=self.products.all(), attribute__in=self.attributes.all()

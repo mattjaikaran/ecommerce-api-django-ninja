@@ -1,7 +1,7 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 
-from ..models import OrderDiscount
+from orders.models import OrderDiscount
 
 
 @admin.register(OrderDiscount)

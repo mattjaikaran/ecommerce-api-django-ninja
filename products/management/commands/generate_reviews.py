@@ -85,7 +85,7 @@ class Command(BaseCommand):
                 is_featured = random.random() < featured_ratio
 
                 # Generate review title based on rating
-                if rating >= 4:
+                if rating >= 4:  # noqa: PLR2004 - magic value is domain/spec constant at this call site
                     title = random.choice(
                         [
                             "Great product!",
@@ -95,7 +95,7 @@ class Command(BaseCommand):
                             "Love it!",
                         ]
                     )
-                elif rating == 3:
+                elif rating == 3:  # noqa: PLR2004 - magic value is domain/spec constant at this call site
                     title = random.choice(
                         [
                             "Decent product",
